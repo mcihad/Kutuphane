@@ -1,0 +1,322 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using Kutuphane.Models
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Kütüphane Otomasyonu - Modern kütüphane yönetim sistemi" />
+    <title>@ViewData["Title"] - Kütüphane</title>
+    
+    <!-- Compiled CSS (Tailwind + Font Awesome) -->
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+    
+    <!-- Prevent FOUC for dark mode -->
+    <script>
+        (function() {
+            const theme = localStorage.getItem('kutuphane-theme');
+            if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+</head>
+<body class="min-h-screen bg-bg-primary text-text-primary">
+    <!-- Sidebar Overlay (Mobile) -->
+    <div id="sidebar-overlay" 
+         class="fixed inset-0 bg-black/50 z-40 hidden opacity-0 transition-opacity duration-200 md:hidden">
+    </div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" 
+           class="fixed top-0 left-0 z-50 h-full w-72 
+                  bg-bg-sidebar transform -translate-x-full md:translate-x-0
+                  transition-transform duration-300 ease-in-out
+                  flex flex-col shadow-xl">
+        
+        <!-- Sidebar Header -->
+        <div class="flex items-center justify-between h-16 px-4 border-b border-slate-700">
+            <a href="/" class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-accent rounded-xl flex items-center justify-center">
+                    <i class="fa-solid fa-book-open text-white text-lg"></i>
+                </div>
+                <span class="text-lg font-bold text-white">Kütüphane</span>
+            </a>
+            <!-- Close button (mobile only) -->
+            <button data-sidebar-toggle 
+                    class="md:hidden p-2 rounded-lg text-text-sidebar-muted hover:text-white hover:bg-bg-sidebar-hover transition-colors">
+                <i class="fa-solid fa-times text-xl"></i>
+            </button>
+        </div>
+
+        <!-- Search -->
+        <div class="p-4">
+            <div class="relative">
+                <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-text-sidebar-muted text-sm"></i>
+                <input type="text" 
+                       id="sidebar-search"
+                       placeholder="Menüde ara..."
+                       class="w-full pl-10 pr-4 py-2.5 
+                              bg-bg-sidebar-hover text-text-sidebar placeholder-text-sidebar-muted
+                              rounded-xl border border-slate-600
+                              focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent
+                              transition-all text-sm" />
+            </div>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="flex-1 overflow-y-auto sidebar-scroll px-3 pb-4">
+            <ul class="space-y-1">
+                <!-- Dashboard -->
+                <li>
+                    <a href="/" 
+                       data-menu-item="dashboard ana sayfa"
+                       class="flex items-center gap-3 px-4 py-3 rounded-xl
+                              text-text-sidebar hover:bg-bg-sidebar-hover
+                              transition-colors group">
+                        <i class="fa-solid fa-home text-text-sidebar-muted group-hover:text-accent transition-colors w-5"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+
+
+
+                <!-- Katalog Yönetimi -->
+                <li>
+                    <button data-menu-toggle="submenu-kitaplar"
+                            data-menu-item="kitaplar books"
+                            class="w-full flex items-center justify-between px-4 py-3 rounded-xl
+                                   text-text-sidebar hover:bg-bg-sidebar-hover
+                                   transition-colors group">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-book text-text-sidebar-muted group-hover:text-accent transition-colors w-5"></i>
+                            <span>Kitaplar</span>
+                        </div>
+                        <i data-menu-arrow class="fa-solid fa-chevron-right text-xs text-text-sidebar-muted transition-transform duration-200"></i>
+                    </button>
+                    <ul id="submenu-kitaplar" data-submenu class="hidden mt-1 ml-4 pl-4 border-l border-slate-600 space-y-1">
+                        <li><a href="/Book" data-menu-item="tüm kitaplar listesi" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-sidebar-muted hover:text-white hover:bg-bg-sidebar-hover transition-colors text-sm"><i class="fa-solid fa-list w-4 text-xs"></i><span>Tüm Kitaplar</span></a></li>
+                        <li><a href="/Book/Create" data-menu-item="kitap ekle yeni" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-sidebar-muted hover:text-white hover:bg-bg-sidebar-hover transition-colors text-sm"><i class="fa-solid fa-plus w-4 text-xs"></i><span>Kitap Ekle</span></a></li>
+                        <li><a href="/Category" data-menu-item="kategoriler categories" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-sidebar-muted hover:text-white hover:bg-bg-sidebar-hover transition-colors text-sm"><i class="fa-solid fa-folder-tree w-4 text-xs"></i><span>Kategoriler</span></a></li>
+                        <li><a href="/Author" data-menu-item="yazarlar authors" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-sidebar-muted hover:text-white hover:bg-bg-sidebar-hover transition-colors text-sm"><i class="fa-solid fa-pen-fancy w-4 text-xs"></i><span>Yazarlar</span></a></li>
+                        <li><a href="/Publisher" data-menu-item="yayınevleri publishers" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-sidebar-muted hover:text-white hover:bg-bg-sidebar-hover transition-colors text-sm"><i class="fa-solid fa-building w-4 text-xs"></i><span>Yayınevleri</span></a></li>
+                        <li><a href="/Language" data-menu-item="diller languages" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-sidebar-muted hover:text-white hover:bg-bg-sidebar-hover transition-colors text-sm"><i class="fa-solid fa-language w-4 text-xs"></i><span>Diller</span></a></li>
+                    </ul>
+                </li>
+
+                <!-- Üyeler -->
+                @if (User.IsInRole("SuperAdmin") || User.IsInRole("Admin") || User.IsInRole("Librarian"))
+                {
+                <li>
+                    <button data-menu-toggle="submenu-uyeler"
+                            data-menu-item="üyeler members"
+                            class="w-full flex items-center justify-between px-4 py-3 rounded-xl
+                                    text-text-sidebar hover:bg-bg-sidebar-hover
+                                    transition-colors group">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-users text-text-sidebar-muted group-hover:text-accent transition-colors w-5"></i>
+                            <span>Üye Yönetimi</span>
+                        </div>
+                        <i data-menu-arrow class="fa-solid fa-chevron-right text-xs text-text-sidebar-muted transition-transform duration-200"></i>
+                    </button>
+                    <ul id="submenu-uyeler" data-submenu class="hidden mt-1 ml-4 pl-4 border-l border-slate-600 space-y-1">
+                        <li><a href="@Url.Action("Index", "Member")" data-menu-item="tüm üyeler listesi" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-sidebar-muted hover:text-white hover:bg-bg-sidebar-hover transition-colors text-sm"><i class="fa-solid fa-list w-4 text-xs"></i><span>Üye Listesi</span></a></li>
+                        <li><a href="@Url.Action("Create", "Member")" data-menu-item="üye ekle yeni" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-sidebar-muted hover:text-white hover:bg-bg-sidebar-hover transition-colors text-sm"><i class="fa-solid fa-user-plus w-4 text-xs"></i><span>Yeni Üye</span></a></li>
+                        
+                        @if (User.IsInRole("SuperAdmin") || User.IsInRole("Admin"))
+                        {
+                             <li><a href="@Url.Action("Index", "MemberType")" data-menu-item="üyelik türleri types" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-sidebar-muted hover:text-white hover:bg-bg-sidebar-hover transition-colors text-sm"><i class="fa-solid fa-users-gear w-4 text-xs"></i><span>Üyelik Türleri</span></a></li>
+                        }
+                    </ul>
+                </li>
+                }
+
+                <!-- İşlemler -->
+                <li>
+                    <button data-menu-toggle="submenu-islemler"
+                            data-menu-item="işlemler ödünç transactions"
+                            class="w-full flex items-center justify-between px-4 py-3 rounded-xl
+                                   text-text-sidebar hover:bg-bg-sidebar-hover
+                                   transition-colors group">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-exchange-alt text-text-sidebar-muted group-hover:text-accent transition-colors w-5"></i>
+                            <span>Ödünç İşlemleri</span>
+                        </div>
+                        <i data-menu-arrow class="fa-solid fa-chevron-right text-xs text-text-sidebar-muted transition-transform duration-200"></i>
+                    </button>
+                    <ul id="submenu-islemler" data-submenu class="hidden mt-1 ml-4 pl-4 border-l border-slate-600 space-y-1">
+                        <li><a href="/Loan" data-menu-item="aktif ödünçler active" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-sidebar-muted hover:text-white hover:bg-bg-sidebar-hover transition-colors text-sm"><i class="fa-solid fa-clock w-4 text-xs"></i><span>Aktif Ödünçler</span></a></li>
+                        <li><a href="/Loan/Create" data-menu-item="ödünç ver" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-sidebar-muted hover:text-white hover:bg-bg-sidebar-hover transition-colors text-sm"><i class="fa-solid fa-hand-holding w-4 text-xs"></i><span>Ödünç Ver</span></a></li>
+                        <li><a href="/Loan/History" data-menu-item="işlem geçmişi history" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-sidebar-muted hover:text-white hover:bg-bg-sidebar-hover transition-colors text-sm"><i class="fa-solid fa-history w-4 text-xs"></i><span>İşlem Geçmişi</span></a></li>
+                    </ul>
+                </li>
+
+                <!-- Raporlar -->
+                <li>
+                    <button data-menu-toggle="submenu-raporlar"
+                            data-menu-item="raporlar reports"
+                            class="w-full flex items-center justify-between px-4 py-3 rounded-xl
+                                   text-text-sidebar hover:bg-bg-sidebar-hover
+                                   transition-colors group">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-chart-bar text-text-sidebar-muted group-hover:text-accent transition-colors w-5"></i>
+                            <span>Raporlar</span>
+                        </div>
+                        <i data-menu-arrow class="fa-solid fa-chevron-right text-xs text-text-sidebar-muted transition-transform duration-200"></i>
+                    </button>
+                    <ul id="submenu-raporlar" data-submenu class="hidden mt-1 ml-4 pl-4 border-l border-slate-600 space-y-1">
+                        <li><a href="/Raporlar/Gunluk" data-menu-item="günlük rapor daily" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-sidebar-muted hover:text-white hover:bg-bg-sidebar-hover transition-colors text-sm"><i class="fa-solid fa-calendar-day w-4 text-xs"></i><span>Günlük Rapor</span></a></li>
+                        <li><a href="/Raporlar/Aylik" data-menu-item="aylık rapor monthly" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-sidebar-muted hover:text-white hover:bg-bg-sidebar-hover transition-colors text-sm"><i class="fa-solid fa-calendar-alt w-4 text-xs"></i><span>Aylık Rapor</span></a></li>
+                        <li><a href="/Raporlar/EnCokOkunan" data-menu-item="en çok okunan popular" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-sidebar-muted hover:text-white hover:bg-bg-sidebar-hover transition-colors text-sm"><i class="fa-solid fa-fire w-4 text-xs"></i><span>En Çok Okunan</span></a></li>
+                        <li><a href="/Raporlar/Istatistikler" data-menu-item="istatistikler statistics" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-sidebar-muted hover:text-white hover:bg-bg-sidebar-hover transition-colors text-sm"><i class="fa-solid fa-chart-pie w-4 text-xs"></i><span>İstatistikler</span></a></li>
+                    </ul>
+                </li>
+
+                <!-- Kütüphaneler (Sadece SuperAdmin) -->
+                @if (User.IsInRole("SuperAdmin"))
+                {
+                <li>
+                    <a href="/Library" 
+                       data-menu-item="kütüphaneler libraries yönetim"
+                       class="flex items-center gap-3 px-4 py-3 rounded-xl
+                              text-text-sidebar hover:bg-bg-sidebar-hover
+                              transition-colors group">
+                        <i class="fa-solid fa-building-columns text-text-sidebar-muted group-hover:text-accent transition-colors w-5"></i>
+                        <span>Kütüphaneler</span>
+                        <span class="ml-auto px-2 py-0.5 text-xs font-medium rounded-full bg-amber-500/20 text-amber-400">Admin</span>
+                    </a>
+                </li>
+                }
+
+                <!-- Ayarlar -->
+                <li>
+                    <button data-menu-toggle="submenu-ayarlar"
+                            data-menu-item="ayarlar settings"
+                            class="w-full flex items-center justify-between px-4 py-3 rounded-xl
+                                   text-text-sidebar hover:bg-bg-sidebar-hover
+                                   transition-colors group">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-cog text-text-sidebar-muted group-hover:text-accent transition-colors w-5"></i>
+                            <span>Ayarlar</span>
+                        </div>
+                        <i data-menu-arrow class="fa-solid fa-chevron-right text-xs text-text-sidebar-muted transition-transform duration-200"></i>
+                    </button>
+                    <ul id="submenu-ayarlar" data-submenu class="hidden mt-1 ml-4 pl-4 border-l border-slate-600 space-y-1">
+                        <li><a href="/Ayarlar" data-menu-item="genel ayarlar general" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-sidebar-muted hover:text-white hover:bg-bg-sidebar-hover transition-colors text-sm"><i class="fa-solid fa-sliders-h w-4 text-xs"></i><span>Genel Ayarlar</span></a></li>
+                        <li><a href="/Ayarlar/Kutuphane" data-menu-item="kütüphane bilgileri library info" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-sidebar-muted hover:text-white hover:bg-bg-sidebar-hover transition-colors text-sm"><i class="fa-solid fa-info-circle w-4 text-xs"></i><span>Kütüphane Bilgileri</span></a></li>
+                        <li><a href="/Ayarlar/Kullanicilar" data-menu-item="kullanıcılar users" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-sidebar-muted hover:text-white hover:bg-bg-sidebar-hover transition-colors text-sm"><i class="fa-solid fa-user-cog w-4 text-xs"></i><span>Kullanıcılar</span></a></li>
+                        <li><a href="/Ayarlar/Yedekleme" data-menu-item="yedekleme backup" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-sidebar-muted hover:text-white hover:bg-bg-sidebar-hover transition-colors text-sm"><i class="fa-solid fa-database w-4 text-xs"></i><span>Yedekleme</span></a></li>
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Sidebar Footer -->
+        <div class="p-4 border-t border-slate-700">
+            @if (SignInManager.IsSignedIn(User))
+            {
+                var user = await UserManager.GetUserAsync(User);
+                var initials = user != null ? $"{user.FirstName?.FirstOrDefault()}{user.LastName?.FirstOrDefault()}" : "?";
+                <div class="flex items-center gap-3 px-2">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+                        <span class="text-white font-semibold text-sm">@initials.ToUpper()</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-white truncate">@user?.FullName</p>
+                        <p class="text-xs text-text-sidebar-muted truncate">@user?.Title</p>
+                    </div>
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="p-2 rounded-lg text-text-sidebar-muted hover:text-red-400 hover:bg-red-900/30 transition-colors" title="Çıkış Yap">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                        </button>
+                    </form>
+                </div>
+            }
+        </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="md:ml-72 min-h-screen flex flex-col transition-[margin] duration-300">
+        <!-- Header -->
+        <header class="sticky top-0 z-30 h-16 bg-bg-primary/80 backdrop-blur-lg border-b border-border">
+            <div class="h-full px-4 md:px-6 flex items-center justify-between">
+                <!-- Left: Mobile menu + Breadcrumb -->
+                <div class="flex items-center gap-4">
+                    <!-- Mobile menu button -->
+                    <button data-sidebar-toggle 
+                            class="md:hidden p-2 -ml-2 rounded-lg text-text-secondary hover:text-text-primary hover:bg-bg-secondary transition-colors">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                    
+                    <!-- Breadcrumb -->
+                    <nav class="hidden sm:flex items-center gap-2 text-sm">
+                        <a href="/" class="text-text-muted hover:text-text-primary transition-colors">
+                            <i class="fa-solid fa-home"></i>
+                        </a>
+                        <i class="fa-solid fa-chevron-right text-xs text-text-muted"></i>
+                        <span class="text-text-primary font-medium">@ViewData["Title"]</span>
+                    </nav>
+                </div>
+
+                <!-- Right: Actions -->
+                <div class="flex items-center gap-2">
+                    <!-- Notifications -->
+                    <button class="relative p-2.5 rounded-xl text-text-secondary hover:text-text-primary hover:bg-bg-secondary transition-colors">
+                        <i class="fa-solid fa-bell text-lg"></i>
+                        <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-danger rounded-full"></span>
+                    </button>
+
+                    <!-- Theme Toggle -->
+                    <button data-theme-toggle 
+                            class="p-2.5 rounded-xl text-text-secondary hover:text-text-primary hover:bg-bg-secondary transition-colors">
+                        <i data-theme-icon="sun" class="fa-solid fa-sun text-lg hidden"></i>
+                        <i data-theme-icon="moon" class="fa-solid fa-moon text-lg"></i>
+                    </button>
+
+                    <!-- User Menu (Desktop) -->
+                    @if (SignInManager.IsSignedIn(User))
+                    {
+                        var currentUser = await UserManager.GetUserAsync(User);
+                        var userInitials = currentUser != null ? $"{currentUser.FirstName?.FirstOrDefault()}{currentUser.LastName?.FirstOrDefault()}" : "?";
+                        <div class="hidden md:flex items-center gap-3 ml-2 pl-4 border-l border-border">
+                            <div class="text-right">
+                                <p class="text-sm font-medium text-text-primary">@currentUser?.FullName</p>
+                                <p class="text-xs text-text-muted">@currentUser?.Title</p>
+                            </div>
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center cursor-pointer hover:ring-2 hover:ring-accent/50 transition-all">
+                                <span class="text-white font-semibold text-sm">@userInitials.ToUpper()</span>
+                            </div>
+                            <form asp-controller="Account" asp-action="Logout" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="p-2 rounded-lg text-text-secondary hover:text-danger hover:bg-danger/10 transition-colors" title="Çıkış Yap">
+                                    <i class="fa-solid fa-right-from-bracket"></i>
+                                </button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-4 md:p-6 lg:p-8">
+            @RenderBody()
+        </main>
+
+        <!-- Footer -->
+        <footer class="py-4 px-6 border-t border-border bg-bg-secondary/50">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-text-muted">
+                <p>&copy; 2025 Kütüphane Otomasyonu</p>
+                <p>Versiyon 1.0.0</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Compiled JavaScript -->
+    <script type="module" src="~/js/app.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

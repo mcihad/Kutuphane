@@ -1,0 +1,163 @@
+@model Kutuphane.Models.ViewModels.BookEditionFormViewModel
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Yeni Basım" : "Basım Düzenle";
+    var isEdit = Model.Id != 0;
+    var bindingTypes = ViewBag.BindingTypes as List<SelectListItem> ?? new();
+    var languagesList = ViewBag.Languages as List<SelectListItem> ?? new();
+}
+
+<div class="max-w-3xl mx-auto py-6 px-4">
+    <div class="mb-6">
+        <nav class="flex items-center gap-2 text-sm text-text-muted mb-1">
+            <a href="@Url.Action("Index")" class="hover:text-accent"><i class="fa-solid fa-book mr-1"></i>Kitaplar</a>
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+            <a href="@Url.Action("Edit", new { id = Model.BookId })" class="hover:text-accent">@ViewBag.BookTitle</a>
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+            <span class="text-text-primary">@(isEdit ? "Basım Düzenle" : "Yeni Basım")</span>
+        </nav>
+        <h1 class="text-2xl font-bold text-text-primary">@(isEdit ? "Basım Düzenle" : "Yeni Basım Ekle")</h1>
+        <p class="text-sm text-text-muted mt-1">@ViewBag.BookTitle için basım bilgileri</p>
+    </div>
+
+    <form asp-action="@(isEdit ? "EditEdition" : "CreateEdition")" method="post" class="space-y-4">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="BookId" />
+
+        <div class="bg-bg-primary rounded-xl border border-border p-5">
+            <h2 class="text-sm font-semibold text-emerald-600 uppercase tracking-wide mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-layer-group"></i>Basım Bilgileri
+            </h2>
+
+            <div class="grid grid-cols-12 gap-4">
+                <!-- Yayınevi -->
+                <div class="col-span-6 relative z-20">
+                    <label class="block text-xs text-text-muted mb-1">Yayınevi</label>
+                    <div data-dynamic-select
+                         data-search-url="/Publisher/GetSelectList"
+                         data-quick-add-url="/Publisher/QuickCreate"
+                         data-name="PublisherId"
+                         data-placeholder="Yayınevi..."
+                         data-allow-add
+                         data-min-chars="2"
+                         @if (Model.PublisherId.HasValue) {
+                             <text>data-initial='@Html.Raw(System.Text.Json.JsonSerializer.Serialize(new { id = Model.PublisherId, text = "" }))'</text>
+                         }>
+                    </div>
+                </div>
+
+                <!-- Çevirmenler -->
+                <div class="col-span-6 relative z-10">
+                    <label class="block text-xs text-text-muted mb-1">Çevirmenler</label>
+                    <div data-dynamic-select
+                         data-search-url="/Author/GetSelectList"
+                         data-quick-add-url="/Author/QuickCreate"
+                         data-name="TranslatorIds"
+                         data-placeholder="Çevirmen..."
+                         data-multiple
+                         data-allow-add
+                         data-min-chars="2">
+                    </div>
+                </div>
+
+                <!-- ISBN -->
+                <div class="col-span-4">
+                    <label class="block text-xs text-text-muted mb-1">ISBN-13</label>
+                    <input asp-for="Isbn13" placeholder="978-..."
+                           class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
+                </div>
+                <div class="col-span-4">
+                    <label class="block text-xs text-text-muted mb-1">ISBN-10</label>
+                    <input asp-for="Isbn10" placeholder="ISBN-10"
+                           class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
+                </div>
+                <div class="col-span-4">
+                    <label class="block text-xs text-text-muted mb-1">Barkod</label>
+                    <input asp-for="Barcode" placeholder="Barkod"
+                           class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
+                </div>
+
+                <!-- Sayfa, Yıl, Dil -->
+                <div class="col-span-3">
+                    <label class="block text-xs text-text-muted mb-1">Sayfa Sayısı</label>
+                    <input asp-for="PageCount" type="number" placeholder="500"
+                           class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
+                </div>
+                <div class="col-span-3">
+                    <label class="block text-xs text-text-muted mb-1">Basım Yılı</label>
+                    <input asp-for="PublishedYear" type="number" placeholder="2024"
+                           class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
+                </div>
+                <div class="col-span-3">
+                    <label class="block text-xs text-text-muted mb-1">Basım Ayı</label>
+                    <input asp-for="PublishedMonth" type="number" min="1" max="12" placeholder="Ay"
+                           class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
+                </div>
+                <div class="col-span-3">
+                    <label class="block text-xs text-text-muted mb-1">Dil</label>
+                    <select asp-for="LanguageId" asp-items="languagesList" class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent">
+                        <option value="">Seç</option>
+                    </select>
+                </div>
+
+                <!-- Cilt, Boyut, Ağırlık -->
+                <div class="col-span-4">
+                    <label class="block text-xs text-text-muted mb-1">Cilt Tipi</label>
+                    <select asp-for="BindingType" asp-items="bindingTypes" class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent">
+                        <option value="">Seç</option>
+                    </select>
+                </div>
+                <div class="col-span-4">
+                    <label class="block text-xs text-text-muted mb-1">Boyut</label>
+                    <input asp-for="Dimensions" placeholder="13x21 cm"
+                           class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
+                </div>
+                <div class="col-span-4">
+                    <label class="block text-xs text-text-muted mb-1">Ağırlık (g)</label>
+                    <input asp-for="WeightGrams" type="number" placeholder="350"
+                           class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
+                </div>
+
+                <!-- Fiyat -->
+                <div class="col-span-6">
+                    <label class="block text-xs text-text-muted mb-1">Fiyat</label>
+                    <div class="flex gap-2">
+                        <input asp-for="Price" type="number" step="0.01" placeholder="0.00"
+                               class="flex-1 px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
+                        <select asp-for="Currency" class="w-20 px-2 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent">
+                            <option value="TRY">TRY</option>
+                            <option value="USD">USD</option>
+                            <option value="EUR">EUR</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-span-6">
+                    <label class="block text-xs text-text-muted mb-1">Kapak URL</label>
+                    <input asp-for="CoverImageUrl" placeholder="https://..."
+                           class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
+                </div>
+
+                <!-- Notlar -->
+                <div class="col-span-12">
+                    <label class="block text-xs text-text-muted mb-1">Notlar</label>
+                    <textarea asp-for="Notes" rows="2" placeholder="Basım hakkında notlar..."
+                              class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm resize-none focus:ring-2 focus:ring-accent"></textarea>
+                </div>
+
+                <div class="col-span-12">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input asp-for="IsActive" type="checkbox" class="w-4 h-4 rounded border-border text-accent" />
+                        <span class="text-sm text-text-primary">Aktif</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex gap-3 justify-end">
+            <a href="@Url.Action("Edit", new { id = Model.BookId })" class="px-4 py-2 rounded-lg text-sm text-text-muted hover:text-text-primary bg-bg-secondary border border-border">İptal</a>
+            <button type="submit" class="px-5 py-2 rounded-lg text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 flex items-center gap-2">
+                <i class="fa-solid fa-save"></i>Kaydet
+            </button>
+        </div>
+    </form>
+</div>

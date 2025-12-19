@@ -1,0 +1,87 @@
+@model Kutuphane.Models.Loan
+@{
+    ViewData["Title"] = "İade Al";
+}
+
+<div class="max-w-lg mx-auto py-6 px-4">
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold text-text-primary">Kitap İade</h1>
+    </div>
+
+    <div class="bg-bg-primary rounded-xl border border-border p-5">
+        <!-- Kitap Bilgisi -->
+        <div class="flex items-start gap-4 pb-4 border-b border-border mb-4">
+            <div class="w-12 h-12 rounded-lg bg-accent/10 flex items-center justify-center">
+                <i class="fa-solid fa-book text-accent text-xl"></i>
+            </div>
+            <div class="flex-1">
+                <h3 class="font-semibold text-text-primary">@(Model.BookCopy?.Edition?.Book?.Title ?? "Kitap")</h3>
+                <p class="text-sm text-text-muted">@(Model.BookCopy?.InventoryNumber ?? Model.BookCopy?.Barcode)</p>
+            </div>
+        </div>
+
+        <!-- Üye Bilgisi -->
+        <div class="flex items-center gap-4 pb-4 border-b border-border mb-4">
+            <div class="w-10 h-10 rounded-full bg-bg-secondary flex items-center justify-center">
+                <i class="fa-solid fa-user text-text-muted"></i>
+            </div>
+            <div>
+                <div class="font-medium text-text-primary">@(Model.Member?.FullName)</div>
+                <div class="text-xs text-text-muted">@(Model.Member?.CardNumber)</div>
+            </div>
+        </div>
+
+        <!-- Tarih Bilgileri -->
+        <div class="grid grid-cols-2 gap-4 mb-4 text-sm">
+            <div>
+                <span class="text-text-muted">Ödünç Tarihi:</span>
+                <span class="text-text-primary font-medium ml-1">@Model.LoanDate.ToString("dd.MM.yyyy")</span>
+            </div>
+            <div>
+                <span class="text-text-muted">Son İade:</span>
+                <span class="@(Model.IsOverdue ? "text-red-600 font-semibold" : "text-text-primary font-medium") ml-1">@Model.DueDate.ToString("dd.MM.yyyy")</span>
+            </div>
+        </div>
+
+        @if (Model.IsOverdue)
+        {
+            <div class="p-4 rounded-lg bg-red-500/10 border border-red-500/30 mb-4">
+                <div class="flex items-center gap-2 text-red-600 font-semibold mb-2">
+                    <i class="fa-solid fa-exclamation-triangle"></i>
+                    Gecikme: @Model.OverdueDays gün
+                </div>
+                @if (Model.LateFee.HasValue && Model.LateFee > 0)
+                {
+                    <div class="text-sm text-red-600">
+                        Gecikme Cezası: <strong>@Model.LateFee?.ToString("N2") ₺</strong>
+                    </div>
+                }
+            </div>
+        }
+
+        <form asp-action="Return" asp-route-id="@Model.Id" method="post" class="space-y-4">
+            @Html.AntiForgeryToken()
+
+            @if (Model.LateFee.HasValue && Model.LateFee > 0)
+            {
+                <label class="flex items-center gap-2 cursor-pointer p-3 rounded-lg border border-border bg-bg-secondary">
+                    <input type="checkbox" name="feeIsPaid" value="true" class="w-4 h-4 rounded border-border text-accent" />
+                    <span class="text-sm text-text-primary">Ceza tahsil edildi (@Model.LateFee?.ToString("N2") ₺)</span>
+                </label>
+            }
+
+            <div>
+                <label class="block text-xs text-text-muted mb-1">Notlar</label>
+                <textarea name="notes" rows="2" placeholder="İade notu..."
+                          class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm resize-none focus:ring-2 focus:ring-accent"></textarea>
+            </div>
+
+            <div class="flex gap-3 pt-2">
+                <a href="@Url.Action("Index")" class="flex-1 px-4 py-2 rounded-lg text-sm text-center text-text-muted hover:text-text-primary bg-bg-secondary border border-border">İptal</a>
+                <button type="submit" class="flex-1 px-4 py-2 rounded-lg text-sm font-medium text-white bg-green-600 hover:bg-green-700 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-check"></i>İade Al
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

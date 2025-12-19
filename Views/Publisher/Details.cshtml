@@ -1,0 +1,133 @@
+@model Kutuphane.Models.Publisher
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="max-w-4xl mx-auto">
+    <div class="mb-6">
+        <nav class="flex items-center gap-2 text-sm mb-4">
+            <a href="@Url.Action("Index")" class="text-text-muted hover:text-accent transition-colors">
+                <i class="fa-solid fa-building"></i> Yayınevleri
+            </a>
+            <i class="fa-solid fa-chevron-right text-xs text-text-muted"></i>
+            <span class="text-text-primary">@Model.Name</span>
+        </nav>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Sol: Profil -->
+        <div class="bg-bg-primary rounded-xl border border-border overflow-hidden">
+            <div class="p-6 text-center">
+                <div class="w-24 h-24 mx-auto rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center overflow-hidden mb-4">
+                    @if (!string.IsNullOrEmpty(Model.LogoUrl))
+                    {
+                        <img src="@Model.LogoUrl" alt="@Model.Name" class="w-full h-full object-cover" />
+                    }
+                    else
+                    {
+                        <i class="fa-solid fa-building text-white text-3xl"></i>
+                    }
+                </div>
+                <h1 class="text-xl font-bold text-text-primary">@Model.Name</h1>
+                @if (!string.IsNullOrEmpty(Model.ShortName))
+                {
+                    <p class="text-text-muted">@Model.ShortName</p>
+                }
+                @if (!string.IsNullOrEmpty(Model.City) || !string.IsNullOrEmpty(Model.Country))
+                {
+                    <p class="text-text-secondary text-sm mt-2">
+                        <i class="fa-solid fa-location-dot mr-1"></i>
+                        @Model.City@(Model.City != null && Model.Country != null ? ", " : "")@Model.Country
+                    </p>
+                }
+                @if (Model.FoundedYear.HasValue)
+                {
+                    <p class="text-text-muted text-sm mt-1">Kuruluş: @Model.FoundedYear</p>
+                }
+            </div>
+            <div class="px-6 py-4 border-t border-border space-y-2">
+                @if (!string.IsNullOrEmpty(Model.Website))
+                {
+                    <a href="@Model.Website" target="_blank" class="flex items-center gap-2 text-sm text-accent hover:underline">
+                        <i class="fa-solid fa-globe w-4"></i>@Model.Website
+                    </a>
+                }
+                @if (!string.IsNullOrEmpty(Model.Email))
+                {
+                    <a href="mailto:@Model.Email" class="flex items-center gap-2 text-sm text-accent hover:underline">
+                        <i class="fa-solid fa-envelope w-4"></i>@Model.Email
+                    </a>
+                }
+                @if (!string.IsNullOrEmpty(Model.Phone))
+                {
+                    <p class="flex items-center gap-2 text-sm text-text-secondary">
+                        <i class="fa-solid fa-phone w-4"></i>@Model.Phone
+                    </p>
+                }
+            </div>
+            <div class="px-6 py-4 border-t border-border flex justify-center gap-2">
+                <a href="@Url.Action("Edit", new { id = Model.Id })" class="px-4 py-2 rounded-lg bg-accent text-white hover:bg-accent-hover transition-colors">
+                    <i class="fa-solid fa-pen mr-2"></i>Düzenle
+                </a>
+            </div>
+        </div>
+
+        <!-- Sağ: Bilgiler & Kitaplar -->
+        <div class="lg:col-span-2 space-y-6">
+            @if (!string.IsNullOrEmpty(Model.Description) || !string.IsNullOrEmpty(Model.Address))
+            {
+                <div class="bg-bg-primary rounded-xl border border-border p-6">
+                    <h2 class="font-semibold text-text-primary mb-4">Hakkında</h2>
+                    @if (!string.IsNullOrEmpty(Model.Address))
+                    {
+                        <p class="text-sm text-text-secondary mb-2"><i class="fa-solid fa-location-dot mr-2 text-text-muted"></i>@Model.Address</p>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.Description))
+                    {
+                        <p class="text-text-secondary">@Model.Description</p>
+                    }
+                </div>
+            }
+
+            <!-- Kitaplar -->
+            <div class="bg-bg-primary rounded-xl border border-border overflow-hidden">
+                <div class="px-6 py-4 border-b border-border">
+                    <h2 class="font-semibold text-text-primary">Kitaplar <span class="text-text-muted font-normal">(@Model.BookEditions.Count)</span></h2>
+                </div>
+                @if (Model.BookEditions.Any())
+                {
+                    <div class="divide-y divide-border">
+                        @foreach (var edition in Model.BookEditions.OrderByDescending(x => x.PublishedYear).Take(10))
+                        {
+                            <div class="px-6 py-4 flex items-center gap-4 hover:bg-bg-secondary/50 transition-colors">
+                                <div class="w-10 h-14 bg-gradient-to-br from-blue-500 to-purple-600 rounded flex items-center justify-center flex-shrink-0">
+                                    <i class="fa-solid fa-book text-white"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="font-medium text-text-primary truncate">@edition.DisplayTitle</p>
+                                    <p class="text-sm text-text-muted">
+                                        @if (edition.PublishedYear.HasValue) { <span>@edition.PublishedYear</span> }
+                                        @if (!string.IsNullOrEmpty(edition.Isbn13)) { <span class="ml-2">ISBN: @edition.Isbn13</span> }
+                                    </p>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    @if (Model.BookEditions.Count > 10)
+                    {
+                        <div class="px-6 py-3 text-center border-t border-border">
+                            <span class="text-sm text-text-muted">ve @(Model.BookEditions.Count - 10) kitap daha...</span>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="p-8 text-center">
+                        <i class="fa-solid fa-book text-3xl text-text-muted mb-2"></i>
+                        <p class="text-text-muted">Henüz kitap eklenmemiş.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

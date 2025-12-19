@@ -1,0 +1,24 @@
+@{
+    ViewData["Title"] = "Erişim Reddedildi";
+}
+
+<div class="flex flex-col items-center justify-center py-16">
+    <div class="text-center max-w-md">
+        <div class="w-24 h-24 mx-auto mb-6 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center">
+            <i class="fa-solid fa-ban text-red-500 dark:text-red-400 text-4xl"></i>
+        </div>
+        <h1 class="text-3xl font-bold text-slate-900 dark:text-white mb-4">Erişim Reddedildi</h1>
+        <p class="text-slate-600 dark:text-slate-400 mb-8">
+            Bu sayfaya erişim yetkiniz bulunmamaktadır. 
+            Yetkili olduğunuzu düşünüyorsanız lütfen sistem yöneticisiyle iletişime geçin.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="/" class="px-6 py-3 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 transition-colors">
+                <i class="fa-solid fa-home mr-2"></i>Ana Sayfaya Dön
+            </a>
+            <a href="/Account/Login" class="px-6 py-3 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium rounded-xl hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors">
+                <i class="fa-solid fa-right-to-bracket mr-2"></i>Tekrar Giriş Yap
+            </a>
+        </div>
+    </div>
+</div>

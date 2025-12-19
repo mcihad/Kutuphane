@@ -1,0 +1,144 @@
+@model Kutuphane.Models.Member
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Yeni Üye Kaydı" : "Üye Bilgilerini Düzenle";
+    var isEdit = Model.Id != 0;
+    var memberTypes = ViewBag.MemberTypes as List<SelectListItem> ?? new();
+    var libraries = ViewBag.Libraries as List<SelectListItem> ?? new();
+}
+
+<div class="max-w-4xl mx-auto py-8 px-4">
+    <!-- Header -->
+    <div class="mb-8 flex items-center justify-between">
+        <div>
+            <nav class="flex items-center gap-2 text-sm text-text-muted mb-2">
+                <a href="@Url.Action("Index")" class="hover:text-accent transition-colors">
+                    <i class="fa-solid fa-users mr-1"></i>Üyeler
+                </a>
+                <i class="fa-solid fa-chevron-right text-xs"></i>
+                <span class="text-text-primary">@(isEdit ? "Düzenle" : "Yeni Kayıt")</span>
+            </nav>
+            <h1 class="text-3xl font-bold text-text-primary">
+                @(isEdit ? "Üye Bilgilerini Düzenle" : "Yeni Üye Kaydı")
+            </h1>
+        </div>
+        <div class="flex gap-3">
+             <a href="@Url.Action("Index")" class="px-5 py-2.5 rounded-xl font-medium text-text-muted hover:text-text-primary bg-bg-secondary hover:bg-bg-tertiary border border-border transition-all">
+                Vazgeç
+            </a>
+            <button type="submit" form="memberForm" class="px-6 py-2.5 rounded-xl font-semibold text-white bg-accent hover:bg-accent-hover transition-all shadow-lg shadow-accent/25 inline-flex items-center gap-2">
+                <i class="fa-solid fa-save"></i>
+                Kaydet
+            </button>
+        </div>
+    </div>
+
+    <form asp-action="@(isEdit ? "Edit" : "Create")" method="post" id="memberForm" class="space-y-6">
+        @Html.AntiForgeryToken()
+        @if (isEdit) { <input type="hidden" asp-for="Id" /> }
+
+        <!-- Kart 1: Kişisel Bilgiler -->
+        <div class="bg-bg-primary rounded-2xl border border-border p-6 shadow-sm">
+            <h3 class="text-lg font-semibold text-text-primary mb-6 flex items-center gap-2">
+                <i class="fa-regular fa-id-card text-accent"></i> Kişisel Bilgiler
+            </h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-text-primary mb-2">Ad <span class="text-red-500">*</span></label>
+                    <input asp-for="FirstName" required placeholder="Adı"
+                           class="w-full px-4 py-2.5 rounded-xl border border-border bg-bg-secondary text-text-primary focus:ring-2 focus:ring-accent focus:border-transparent" />
+                    <span asp-validation-for="FirstName" class="text-xs text-red-500 mt-1"></span>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-text-primary mb-2">Soyad <span class="text-red-500">*</span></label>
+                    <input asp-for="LastName" required placeholder="Soyadı"
+                           class="w-full px-4 py-2.5 rounded-xl border border-border bg-bg-secondary text-text-primary focus:ring-2 focus:ring-accent focus:border-transparent" />
+                    <span asp-validation-for="LastName" class="text-xs text-red-500 mt-1"></span>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-text-primary mb-2">TC Kimlik No <span class="text-red-500">*</span></label>
+                    <input asp-for="IdentityNumber" required maxlength="11" placeholder="11 haneli TC No"
+                           class="w-full px-4 py-2.5 rounded-xl border border-border bg-bg-secondary text-text-primary focus:ring-2 focus:ring-accent focus:border-transparent" />
+                    <span asp-validation-for="IdentityNumber" class="text-xs text-red-500 mt-1"></span>
+                </div>
+                 <div>
+                    <label class="block text-sm font-medium text-text-primary mb-2">
+                        Kart Numarası (NFC/Barkod)
+                        <span class="text-xs text-text-muted font-normal ml-1">(Opsiyonel)</span>
+                    </label>
+                    <div class="relative">
+                        <input asp-for="CardNumber" placeholder="Okutunuz veya giriniz"
+                               class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-bg-secondary text-text-primary focus:ring-2 focus:ring-accent focus:border-transparent" />
+                        <i class="fa-solid fa-barcode absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kart 2: Üyelik Detayları -->
+        <div class="bg-bg-primary rounded-2xl border border-border p-6 shadow-sm">
+            <h3 class="text-lg font-semibold text-text-primary mb-6 flex items-center gap-2">
+                <i class="fa-solid fa-users-gear text-accent"></i> Üyelik Detayları
+            </h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-text-primary mb-2">Üyelik Türü <span class="text-red-500">*</span></label>
+                    <select asp-for="MemberTypeId" asp-items="memberTypes" class="w-full px-4 py-2.5 rounded-xl border border-border bg-bg-secondary text-text-primary focus:ring-2 focus:ring-accent focus:border-transparent">
+                        <option value="">Seçiniz...</option>
+                    </select>
+                    <span asp-validation-for="MemberTypeId" class="text-xs text-red-500 mt-1"></span>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-text-primary mb-2">Kayıtlı Kütüphane <span class="text-red-500">*</span></label>
+                    <select asp-for="LibraryId" asp-items="libraries" class="w-full px-4 py-2.5 rounded-xl border border-border bg-bg-secondary text-text-primary focus:ring-2 focus:ring-accent focus:border-transparent">
+                         <option value="">Seçiniz...</option>
+                    </select>
+                    <span asp-validation-for="LibraryId" class="text-xs text-red-500 mt-1"></span>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-text-primary mb-2">Üyelik Bitiş Tarihi</label>
+                    <input asp-for="ExpiryDate" type="date"
+                           class="w-full px-4 py-2.5 rounded-xl border border-border bg-bg-secondary text-text-primary focus:ring-2 focus:ring-accent focus:border-transparent" />
+                    <p class="text-xs text-text-muted mt-1">Süresiz üyelik için boş bırakın</p>
+                </div>
+                <div class="flex items-center pt-6">
+                    <label class="inline-flex items-center gap-3 cursor-pointer select-none bg-bg-secondary px-4 py-2.5 rounded-xl border border-border w-full">
+                        <input asp-for="IsActive" type="checkbox" class="w-5 h-5 rounded border-border text-accent focus:ring-accent bg-bg-primary" />
+                        <span class="text-text-primary font-medium">Bu üye aktif</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kart 3: İletişim Bilgileri -->
+        <div class="bg-bg-primary rounded-2xl border border-border p-6 shadow-sm">
+            <h3 class="text-lg font-semibold text-text-primary mb-6 flex items-center gap-2">
+                <i class="fa-solid fa-address-book text-accent"></i> İletişim Bilgileri
+            </h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-text-primary mb-2">E-posta</label>
+                    <input asp-for="Email" type="email" placeholder="ornek@email.com"
+                           class="w-full px-4 py-2.5 rounded-xl border border-border bg-bg-secondary text-text-primary focus:ring-2 focus:ring-accent focus:border-transparent" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-text-primary mb-2">Telefon</label>
+                    <input asp-for="Phone" type="tel" placeholder="(5XX) XXX XX XX"
+                           class="w-full px-4 py-2.5 rounded-xl border border-border bg-bg-secondary text-text-primary focus:ring-2 focus:ring-accent focus:border-transparent" />
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-text-primary mb-2">Adres</label>
+                    <textarea asp-for="Address" rows="3" placeholder="Açık adres..."
+                              class="w-full px-4 py-2.5 rounded-xl border border-border bg-bg-secondary text-text-primary focus:ring-2 focus:ring-accent focus:border-transparent resize-none"></textarea>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-text-primary mb-2">Notlar</label>
+                    <textarea asp-for="Notes" rows="2" placeholder="Üye hakkında özel notlar..."
+                              class="w-full px-4 py-2.5 rounded-xl border border-border bg-bg-secondary text-text-primary focus:ring-2 focus:ring-accent focus:border-transparent resize-none"></textarea>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>

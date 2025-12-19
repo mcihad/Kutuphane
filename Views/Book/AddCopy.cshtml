@@ -1,0 +1,128 @@
+@model Kutuphane.Models.ViewModels.BookCopyFormViewModel
+@{
+    ViewData["Title"] = "Kopya Ekle";
+    var libraries = ViewBag.Libraries as List<SelectListItem> ?? new();
+}
+
+<div class="max-w-2xl mx-auto py-6 px-4">
+    <div class="mb-6">
+        <nav class="flex items-center gap-2 text-sm text-text-muted mb-1">
+            <a href="@Url.Action("Index")" class="hover:text-accent"><i class="fa-solid fa-book mr-1"></i>Kitaplar</a>
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+            <a href="@Url.Action("EditionDetails", new { id = Model.EditionId })" class="hover:text-accent">Basım</a>
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+            <span class="text-text-primary">Kopya Ekle</span>
+        </nav>
+        <h1 class="text-2xl font-bold text-text-primary">Yeni Kopya Ekle</h1>
+        <p class="text-sm text-text-muted mt-1">@ViewBag.EditionTitle</p>
+    </div>
+
+    <form asp-action="AddCopy" method="post" class="space-y-4">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="EditionId" />
+
+        <div class="bg-bg-primary rounded-xl border border-border p-5 space-y-4">
+            <!-- Kütüphane & Demirbaş -->
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs text-text-muted mb-1">Kütüphane *</label>
+                    <select asp-for="LibraryId" asp-items="libraries" class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent">
+                        <option value="">Seç</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs text-text-muted mb-1">Demirbaş No</label>
+                    <input asp-for="InventoryNumber" placeholder="DMB-001"
+                           class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
+                </div>
+            </div>
+
+            <!-- Barkod & Raf -->
+            <div class="grid grid-cols-4 gap-3">
+                <div>
+                    <label class="block text-xs text-text-muted mb-1">Barkod</label>
+                    <input asp-for="Barcode" placeholder="Barkod"
+                           class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
+                </div>
+                <div>
+                    <label class="block text-xs text-text-muted mb-1">Kat</label>
+                    <input asp-for="ShelfFloor" placeholder="1"
+                           class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
+                </div>
+                <div>
+                    <label class="block text-xs text-text-muted mb-1">Bölüm</label>
+                    <input asp-for="ShelfSection" placeholder="A"
+                           class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
+                </div>
+                <div>
+                    <label class="block text-xs text-text-muted mb-1">Raf</label>
+                    <input asp-for="ShelfNumber" placeholder="12"
+                           class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
+                </div>
+            </div>
+
+            <!-- Durum -->
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs text-text-muted mb-1">Durum</label>
+                    <select asp-for="Status" asp-items="Html.GetEnumSelectList<Kutuphane.Models.BookCopyStatus>()" class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent">
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs text-text-muted mb-1">Fiziksel Durum</label>
+                    <select asp-for="Condition" asp-items="Html.GetEnumSelectList<Kutuphane.Models.BookCondition>()" class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent">
+                    </select>
+                </div>
+            </div>
+
+            <!-- Edinme -->
+            <div class="grid grid-cols-3 gap-3">
+                <div>
+                    <label class="block text-xs text-text-muted mb-1">Edinme Türü</label>
+                    <select asp-for="AcquisitionType" asp-items="Html.GetEnumSelectList<Kutuphane.Models.AcquisitionType>()" class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent">
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs text-text-muted mb-1">Edinme Tarihi</label>
+                    <input asp-for="AcquisitionDate" type="date"
+                           class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
+                </div>
+                <div>
+                    <label class="block text-xs text-text-muted mb-1">Edinme Fiyatı</label>
+                    <input asp-for="AcquisitionPrice" type="number" step="0.01" placeholder="0.00"
+                           class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
+                </div>
+            </div>
+
+            <!-- Seçenekler -->
+            <div class="flex gap-4">
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input asp-for="IsLoanable" type="checkbox" class="w-4 h-4 rounded border-border text-accent" />
+                    <span class="text-sm text-text-primary">Ödünç Verilebilir</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input asp-for="IsReference" type="checkbox" class="w-4 h-4 rounded border-border text-accent" />
+                    <span class="text-sm text-text-primary">Referans Kitabı</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input asp-for="IsActive" type="checkbox" class="w-4 h-4 rounded border-border text-accent" />
+                    <span class="text-sm text-text-primary">Aktif</span>
+                </label>
+            </div>
+
+            <!-- Notlar -->
+            <div>
+                <label class="block text-xs text-text-muted mb-1">Notlar</label>
+                <textarea asp-for="Notes" rows="2" placeholder="Kopya hakkında notlar..."
+                          class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm resize-none focus:ring-2 focus:ring-accent"></textarea>
+            </div>
+        </div>
+
+        <div class="flex gap-3 justify-end">
+            <a href="@Url.Action("EditionDetails", new { id = Model.EditionId })" class="px-4 py-2 rounded-lg text-sm text-text-muted hover:text-text-primary bg-bg-secondary border border-border">İptal</a>
+            <button type="submit" class="px-5 py-2 rounded-lg text-sm font-medium text-white bg-accent hover:bg-accent-hover flex items-center gap-2">
+                <i class="fa-solid fa-save"></i>Kaydet
+            </button>
+        </div>
+    </form>
+</div>

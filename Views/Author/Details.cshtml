@@ -1,0 +1,104 @@
+@model Kutuphane.Models.Author
+@{
+    ViewData["Title"] = Model.FullName;
+}
+
+<div class="max-w-4xl mx-auto">
+    <div class="mb-6">
+        <nav class="flex items-center gap-2 text-sm mb-4">
+            <a href="@Url.Action("Index")" class="text-text-muted hover:text-accent transition-colors">
+                <i class="fa-solid fa-pen-fancy"></i> Yazarlar
+            </a>
+            <i class="fa-solid fa-chevron-right text-xs text-text-muted"></i>
+            <span class="text-text-primary">@Model.FullName</span>
+        </nav>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Sol: Profil -->
+        <div class="bg-bg-primary rounded-xl border border-border overflow-hidden">
+            <div class="p-6 text-center">
+                <div class="w-32 h-32 mx-auto rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center overflow-hidden mb-4">
+                    @if (!string.IsNullOrEmpty(Model.PhotoUrl))
+                    {
+                        <img src="@Model.PhotoUrl" alt="@Model.FullName" class="w-full h-full object-cover" />
+                    }
+                    else
+                    {
+                        <span class="text-white font-bold text-4xl">@Model.FirstName.Substring(0, 1).ToUpper()</span>
+                    }
+                </div>
+                <h1 class="text-xl font-bold text-text-primary">@Model.FullName</h1>
+                @if (!string.IsNullOrEmpty(Model.Nationality))
+                {
+                    <p class="text-text-muted mt-1">@Model.Nationality</p>
+                }
+                @if (Model.BirthDate.HasValue)
+                {
+                    <p class="text-text-secondary text-sm mt-2">
+                        @Model.BirthDate.Value.Year
+                        @if (Model.DeathDate.HasValue)
+                        {
+                            <span> - @Model.DeathDate.Value.Year</span>
+                        }
+                    </p>
+                }
+            </div>
+            <div class="px-6 py-4 border-t border-border flex justify-center gap-2">
+                <a href="@Url.Action("Edit", new { id = Model.Id })" class="px-4 py-2 rounded-lg bg-accent text-white hover:bg-accent-hover transition-colors">
+                    <i class="fa-solid fa-pen mr-2"></i>Düzenle
+                </a>
+            </div>
+        </div>
+
+        <!-- Sağ: Bilgiler & Kitaplar -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Bilgiler -->
+            @if (!string.IsNullOrEmpty(Model.Biography) || !string.IsNullOrEmpty(Model.BirthPlace))
+            {
+                <div class="bg-bg-primary rounded-xl border border-border p-6">
+                    <h2 class="font-semibold text-text-primary mb-4">Hakkında</h2>
+                    @if (!string.IsNullOrEmpty(Model.BirthPlace))
+                    {
+                        <p class="text-sm text-text-secondary mb-2"><i class="fa-solid fa-location-dot mr-2 text-text-muted"></i>@Model.BirthPlace</p>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.Biography))
+                    {
+                        <p class="text-text-secondary">@Model.Biography</p>
+                    }
+                </div>
+            }
+
+            <!-- Kitaplar -->
+            <div class="bg-bg-primary rounded-xl border border-border overflow-hidden">
+                <div class="px-6 py-4 border-b border-border">
+                    <h2 class="font-semibold text-text-primary">Kitaplar <span class="text-text-muted font-normal">(@Model.BookAuthors.Count)</span></h2>
+                </div>
+                @if (Model.BookAuthors.Any())
+                {
+                    <div class="divide-y divide-border">
+                        @foreach (var ba in Model.BookAuthors.OrderByDescending(x => x.Book?.CreatedAt))
+                        {
+                            <div class="px-6 py-4 flex items-center gap-4 hover:bg-bg-secondary/50 transition-colors">
+                                <div class="w-10 h-14 bg-gradient-to-br from-blue-500 to-purple-600 rounded flex items-center justify-center flex-shrink-0">
+                                    <i class="fa-solid fa-book text-white"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="font-medium text-text-primary truncate">@ba.Book?.Title</p>
+                                    <p class="text-sm text-text-muted">@ba.Role</p>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="p-8 text-center">
+                        <i class="fa-solid fa-book text-3xl text-text-muted mb-2"></i>
+                        <p class="text-text-muted">Henüz kitap eklenmemiş.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

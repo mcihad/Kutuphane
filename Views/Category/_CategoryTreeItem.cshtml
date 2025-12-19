@@ -1,0 +1,67 @@
+@model Kutuphane.Models.ViewModels.CategoryViewModel
+
+<div class="group">
+    <div class="flex items-center gap-2 p-2 rounded-lg hover:bg-bg-secondary/50 transition-colors">
+        @if (Model.Children.Any())
+        {
+            <button data-tree-toggle="children-@Model.Id" class="w-6 h-6 flex items-center justify-center text-text-muted hover:text-text-primary transition-colors">
+                <i data-tree-icon class="fa-solid fa-chevron-right text-xs transition-transform"></i>
+            </button>
+        }
+        else
+        {
+            <span class="w-6 h-6 flex items-center justify-center">
+                <i class="fa-solid fa-circle text-[4px] text-text-muted"></i>
+            </span>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.Icon))
+        {
+            <i class="@Model.Icon text-text-muted w-5"></i>
+        }
+        else
+        {
+            <i class="fa-solid fa-folder text-amber-500 w-5"></i>
+        }
+
+        <span class="font-medium text-text-primary flex-1">@Model.Name</span>
+
+        @if (!string.IsNullOrEmpty(Model.Code))
+        {
+            <code class="px-2 py-0.5 bg-bg-secondary rounded text-xs text-text-muted">@Model.Code</code>
+        }
+
+        <span class="px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full text-xs">@Model.BookCount</span>
+
+        @if (!Model.IsActive)
+        {
+            <span class="px-2 py-0.5 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-full text-xs">Pasif</span>
+        }
+
+        <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+            <a href="@Url.Action("Create", new { parentId = Model.Id })" class="p-1.5 rounded text-text-muted hover:text-green-500 hover:bg-green-500/10 transition-colors" title="Alt kategori ekle">
+                <i class="fa-solid fa-plus text-xs"></i>
+            </a>
+            <a href="@Url.Action("Edit", new { id = Model.Id })" class="p-1.5 rounded text-text-muted hover:text-blue-500 hover:bg-blue-500/10 transition-colors" title="Düzenle">
+                <i class="fa-solid fa-pen text-xs"></i>
+            </a>
+            <form asp-action="Delete" method="post" class="inline" onsubmit="return confirm('Bu kategoriyi silmek istediğinize emin misiniz?');">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                <button type="submit" class="p-1.5 rounded text-text-muted hover:text-red-500 hover:bg-red-500/10 transition-colors" title="Sil">
+                    <i class="fa-solid fa-trash text-xs"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    @if (Model.Children.Any())
+    {
+        <div id="children-@Model.Id" class="ml-6 border-l border-border pl-2 hidden">
+            @foreach (var child in Model.Children)
+            {
+                @await Html.PartialAsync("_CategoryTreeItem", child)
+            }
+        </div>
+    }
+</div>

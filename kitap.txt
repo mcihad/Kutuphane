@@ -1,0 +1,24 @@
+📚 Book (Eser)
+│   "Sefiller" - Victor Hugo
+│   (Entelektüel eser, tek bir çalışma)
+│
+├── 📖 Edition (Basım) #1
+│   │   Yapı Kredi Yayınları, 2015, ISBN: 978-xxx
+│   │   560 sayfa, Türkçe çeviri
+│   │
+│   ├── 📕 Copy (Kopya) #1 - DMB-001, Raf A-3
+│   ├── 📕 Copy (Kopya) #2 - DMB-002, Raf A-3
+│   └── 📕 Copy (Kopya) #3 - DMB-003, Raf B-1
+│
+├── 📖 Edition (Basım) #2
+│   │   İş Bankası Kültür, 2020, ISBN: 978-yyy
+│   │   620 sayfa, Türkçe çeviri
+│   │
+│   ├── 📕 Copy (Kopya) #1 - DMB-050, Raf C-2
+│   └── 📕 Copy (Kopya) #2 - DMB-051, Raf C-2
+│
+└── 📖 Edition (Basım) #3
+    │   Penguin Books, 2013, ISBN: 978-zzz
+    │   İngilizce orijinal
+    │
+    └── 📕 Copy (Kopya) #1 - DMB-100, Raf D-5

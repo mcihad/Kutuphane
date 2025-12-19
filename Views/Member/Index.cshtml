@@ -1,0 +1,202 @@
+@model Kutuphane.Models.ViewModels.PagedResult<Kutuphane.Models.Member>
+@{
+    ViewData["Title"] = "Üyeler";
+    var memberTypes = ViewBag.MemberTypes as List<SelectListItem> ?? new List<SelectListItem>();
+    var libraries = ViewBag.Libraries as List<SelectListItem> ?? new List<SelectListItem>();
+    var searchParams = new { memberTypeId = Context.Request.Query["memberTypeId"], libraryId = Context.Request.Query["libraryId"], isActive = Context.Request.Query["isActive"] };
+}
+
+<!-- Header -->
+<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
+    <div>
+        <h1 class="text-2xl font-bold text-text-primary">Üyeler</h1>
+        <p class="text-text-muted text-sm mt-1">Toplam @Model.TotalCount kayıtlı üye</p>
+    </div>
+    <a href="@Url.Action("Create")" 
+       class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-accent hover:bg-accent-hover text-white font-medium rounded-xl transition-all shadow-lg shadow-accent/30">
+        <i class="fa-solid fa-user-plus"></i>
+        <span>Yeni Üye</span>
+    </a>
+</div>
+
+<!-- Alerts -->
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="mb-4 p-4 bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 rounded-xl flex items-center gap-3">
+        <i class="fa-solid fa-check-circle text-green-500"></i>
+        <p class="text-sm text-green-700 dark:text-green-300">@TempData["SuccessMessage"]</p>
+    </div>
+}
+
+<!-- Search & Filters -->
+<div class="bg-bg-primary rounded-xl border border-border p-4 mb-6">
+    <form method="get" class="flex flex-col gap-4">
+        <div class="flex flex-col lg:flex-row gap-4">
+            <!-- Search -->
+            <div class="flex-1 relative">
+                <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"></i>
+                <input type="text" name="searchTerm" value="@Model.SearchTerm" 
+                       placeholder="Ad, soyad, TC Kimlik veya Kart No..."
+                       class="w-full pl-10 pr-4 py-3 rounded-xl border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent text-sm" />
+            </div>
+
+            <!-- Library Filter -->
+            <div class="w-full lg:w-48">
+                <select name="libraryId" class="w-full px-3 py-3 rounded-xl border border-border bg-bg-secondary text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                    <option value="">Tüm Kütüphaneler</option>
+                    @foreach (var lib in libraries)
+                    {
+                        <option value="@lib.Value" selected="@(searchParams.libraryId == lib.Value)">@lib.Text</option>
+                    }
+                </select>
+            </div>
+
+            <!-- Member Type Filter -->
+            <div class="w-full lg:w-48">
+                <select name="memberTypeId" class="w-full px-3 py-3 rounded-xl border border-border bg-bg-secondary text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                    <option value="">Tüm Üyelik Türleri</option>
+                    @foreach (var type in memberTypes)
+                    {
+                        <option value="@type.Value" selected="@(searchParams.memberTypeId == type.Value)">@type.Text</option>
+                    }
+                </select>
+            </div>
+
+            <!-- Buttons -->
+            <button type="submit" class="px-6 py-3 bg-bg-secondary text-text-primary font-medium rounded-xl hover:bg-bg-tertiary border border-border transition-colors flex items-center justify-center gap-2">
+                <i class="fa-solid fa-filter"></i>
+                <span>Filtrele</span>
+            </button>
+            
+            @if (!string.IsNullOrEmpty(Model.SearchTerm) || !string.IsNullOrEmpty(searchParams.memberTypeId.ToString()) || !string.IsNullOrEmpty(searchParams.libraryId.ToString()))
+            {
+                <a href="@Url.Action("Index")" class="px-4 py-3 bg-red-50 text-red-600 rounded-xl hover:bg-red-100 border border-red-200 transition-colors flex items-center justify-center" title="Filtreleri Temizle">
+                    <i class="fa-solid fa-times"></i>
+                </a>
+            }
+        </div>
+    </form>
+</div>
+
+<!-- Table -->
+<div class="bg-bg-primary rounded-xl border border-border overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-bg-secondary border-b border-border text-xs font-semibold text-text-muted uppercase tracking-wider">
+                    <th class="px-6 py-4">Üye Bilgisi</th>
+                    <th class="px-6 py-4">İletişim</th>
+                    <th class="px-6 py-4">Üyelik Detayı</th>
+                    <th class="px-6 py-4 text-center">Durum</th>
+                    <th class="px-6 py-4 text-right">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-border">
+                @foreach (var item in Model.Items)
+                {
+                    <tr class="hover:bg-bg-secondary/50 transition-colors group">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-accent/10 text-accent flex items-center justify-center font-bold text-sm">
+                                    @item.FirstName.Substring(0, 1)@item.LastName.Substring(0, 1)
+                                </div>
+                                <div>
+                                    <div class="font-medium text-text-primary">@item.FullName</div>
+                                    <div class="text-xs text-text-muted mt-0.5">TC: @item.IdentityNumber</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="text-sm text-text-secondary">
+                                @if (!string.IsNullOrEmpty(item.Email))
+                                {
+                                    <div class="flex items-center gap-2 mb-1">
+                                        <i class="fa-regular fa-envelope text-text-muted text-xs"></i>
+                                        <span>@item.Email</span>
+                                    </div>
+                                }
+                                @if (!string.IsNullOrEmpty(item.Phone))
+                                {
+                                    <div class="flex items-center gap-2">
+                                        <i class="fa-solid fa-phone text-text-muted text-xs"></i>
+                                        <span>@item.Phone</span>
+                                    </div>
+                                }
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex flex-col gap-1">
+                                <span class="text-xs font-medium px-2 py-0.5 rounded bg-blue-50 text-blue-700 w-fit">
+                                    @item.MemberType?.Name
+                                </span>
+                                <span class="text-xs text-text-muted flex items-center gap-1">
+                                    <i class="fa-solid fa-building-columns text-[10px]"></i>
+                                    @item.Library?.Name
+                                </span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-center">
+                            @if (item.IsActive)
+                            {
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-green-50 text-green-700 border border-green-100">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                                    Aktif
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-red-50 text-red-700 border border-red-100">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+                                    Pasif
+                                </span>
+                            }
+                        </td>
+                        <td class="px-6 py-4 text-right">
+                             <div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <a href="@Url.Action("Edit", new { id = item.Id })" class="p-2 text-text-muted hover:text-accent transition-colors" title="Düzenle">
+                                    <i class="fa-solid fa-edit"></i>
+                                </a>
+                                <a href="@Url.Action("Details", new { id = item.Id })" class="p-2 text-text-muted hover:text-accent transition-colors" title="Detay">
+                                    <i class="fa-solid fa-chevron-right"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Pagination -->
+@if (Model.TotalPages > 1)
+{
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mt-6">
+        <p class="text-sm text-text-muted">
+            @((Model.Page - 1) * Model.PageSize + 1) - @Math.Min(Model.Page * Model.PageSize, Model.TotalCount) / @Model.TotalCount üye
+        </p>
+        <nav class="flex items-center gap-1">
+            @if (Model.HasPreviousPage)
+            {
+                <a href="@Url.Action("Index", new { page = Model.Page - 1, searchTerm = Model.SearchTerm, pageSize = Model.PageSize, memberTypeId = searchParams.memberTypeId, libraryId = searchParams.libraryId, isActive = searchParams.isActive })" 
+                   class="px-3 py-2 rounded-lg border border-border hover:bg-bg-secondary transition-colors">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </a>
+            }
+            @foreach (var pageNum in Model.PageNumbers)
+            {
+                <a href="@Url.Action("Index", new { page = pageNum, searchTerm = Model.SearchTerm, pageSize = Model.PageSize, memberTypeId = searchParams.memberTypeId, libraryId = searchParams.libraryId, isActive = searchParams.isActive })" 
+                   class="px-3 py-2 rounded-lg border @(pageNum == Model.Page ? "bg-accent text-white border-accent" : "border-border hover:bg-bg-secondary") transition-colors">
+                    @pageNum
+                </a>
+            }
+            @if (Model.HasNextPage)
+            {
+                <a href="@Url.Action("Index", new { page = Model.Page + 1, searchTerm = Model.SearchTerm, pageSize = Model.PageSize, memberTypeId = searchParams.memberTypeId, libraryId = searchParams.libraryId, isActive = searchParams.isActive })" 
+                   class="px-3 py-2 rounded-lg border border-border hover:bg-bg-secondary transition-colors">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </a>
+            }
+        </nav>
+    </div>
+}

@@ -1,0 +1,65 @@
+@model Kutuphane.Models.BookEdition
+@{
+    ViewData["Title"] = "QR Kod - " + ViewBag.BookTitle;
+}
+
+<div class="max-w-lg mx-auto py-8 px-4">
+    <div class="bg-bg-primary rounded-2xl border border-border p-8 text-center">
+        <h1 class="text-xl font-bold text-text-primary mb-2">@ViewBag.BookTitle</h1>
+        <p class="text-sm text-text-muted mb-6">
+            @(Model.Publisher?.Name ?? "Yayınevi Belirtilmemiş") · @(Model.PublishedYear?.ToString() ?? "Yıl Yok")
+        </p>
+
+        <div class="bg-white p-6 rounded-xl inline-block mb-6">
+            <div id="qrcode" class="w-48 h-48 mx-auto flex items-center justify-center">
+                <!-- QR will be generated here -->
+                <div class="text-center text-gray-400">
+                    <i class="fa-solid fa-qrcode text-6xl mb-2"></i>
+                    <p class="text-sm">QR Kod</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-2 text-sm text-text-muted mb-6">
+            <p><strong>UUID:</strong> @Model.Uuid</p>
+            <p><strong>ISBN:</strong> @(Model.Isbn13 ?? Model.Isbn10 ?? "Yok")</p>
+        </div>
+
+        <div class="flex gap-3 justify-center">
+            <button onclick="window.print()" class="px-4 py-2 rounded-lg text-sm font-medium text-white bg-accent hover:bg-accent-hover flex items-center gap-2">
+                <i class="fa-solid fa-print"></i>Yazdır
+            </button>
+            <a href="@Url.Action("Edit", new { id = Model.BookId })" class="px-4 py-2 rounded-lg text-sm text-text-muted hover:text-text-primary bg-bg-secondary border border-border">
+                Geri Dön
+            </a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var qrContainer = document.getElementById('qrcode');
+            qrContainer.innerHTML = '';
+            
+            QRCode.toCanvas('@Model.Uuid', { width: 192 }, function(error, canvas) {
+                if (error) {
+                    console.error(error);
+                    qrContainer.innerHTML = '<p class="text-red-500">QR oluşturulamadı</p>';
+                    return;
+                }
+                qrContainer.appendChild(canvas);
+            });
+        });
+    </script>
+}
+
+<style>
+    @@media print {
+        body * { visibility: hidden; }
+        .bg-bg-primary, .bg-bg-primary * { visibility: visible; }
+        .bg-bg-primary { position: absolute; left: 0; top: 0; }
+        button, a { display: none !important; }
+    }
+</style>

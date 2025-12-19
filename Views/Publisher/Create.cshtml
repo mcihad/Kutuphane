@@ -1,0 +1,138 @@
+@model Kutuphane.Models.Publisher
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Yeni Yayınevi" : "Yayınevi Düzenle";
+    var isEdit = Model.Id != 0;
+}
+
+<div class="max-w-3xl mx-auto">
+    <div class="mb-6">
+        <nav class="flex items-center gap-2 text-sm mb-4">
+            <a href="@Url.Action("Index")" class="text-text-muted hover:text-accent transition-colors">
+                <i class="fa-solid fa-building"></i> Yayınevleri
+            </a>
+            <i class="fa-solid fa-chevron-right text-xs text-text-muted"></i>
+            <span class="text-text-primary">@(isEdit ? "Düzenle" : "Yeni")</span>
+        </nav>
+        <h1 class="text-2xl font-bold text-text-primary">@(isEdit ? "Yayınevi Düzenle" : "Yeni Yayınevi Ekle")</h1>
+    </div>
+
+    <form asp-action="@(isEdit ? "Edit" : "Create")" method="post">
+        @Html.AntiForgeryToken()
+        @if (isEdit) { <input type="hidden" asp-for="Id" /> }
+
+        <div class="bg-bg-primary rounded-xl border border-border overflow-hidden">
+            <div class="p-6 space-y-6">
+                <!-- Ad & Kısa Ad -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                        <label asp-for="Name" class="block text-sm font-medium text-text-primary mb-2">
+                            Yayınevi Adı <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="Name" 
+                               class="w-full px-4 py-3 rounded-xl border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all"
+                               placeholder="Örn: İş Bankası Kültür Yayınları" />
+                        <span asp-validation-for="Name" class="text-sm text-danger mt-1"></span>
+                    </div>
+                    <div>
+                        <label asp-for="ShortName" class="block text-sm font-medium text-text-primary mb-2">Kısa Ad</label>
+                        <input asp-for="ShortName" 
+                               class="w-full px-4 py-3 rounded-xl border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all"
+                               placeholder="Örn: İBKY" />
+                    </div>
+                </div>
+
+                <!-- Ülke, Şehir, Kuruluş -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                    <div>
+                        <label asp-for="Country" class="block text-sm font-medium text-text-primary mb-2">Ülke</label>
+                        <input asp-for="Country" 
+                               class="w-full px-4 py-3 rounded-xl border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all"
+                               placeholder="Türkiye" />
+                    </div>
+                    <div>
+                        <label asp-for="City" class="block text-sm font-medium text-text-primary mb-2">Şehir</label>
+                        <input asp-for="City" 
+                               class="w-full px-4 py-3 rounded-xl border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all"
+                               placeholder="İstanbul" />
+                    </div>
+                    <div>
+                        <label asp-for="FoundedYear" class="block text-sm font-medium text-text-primary mb-2">Kuruluş Yılı</label>
+                        <input asp-for="FoundedYear" type="number"
+                               class="w-full px-4 py-3 rounded-xl border border-border bg-bg-secondary text-text-primary focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all"
+                               placeholder="1945" />
+                    </div>
+                </div>
+
+                <!-- Adres -->
+                <div>
+                    <label asp-for="Address" class="block text-sm font-medium text-text-primary mb-2">Adres</label>
+                    <textarea asp-for="Address" rows="2"
+                              class="w-full px-4 py-3 rounded-xl border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all resize-none"
+                              placeholder="Yayınevi adresi..."></textarea>
+                </div>
+
+                <!-- Telefon & E-posta -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                        <label asp-for="Phone" class="block text-sm font-medium text-text-primary mb-2">Telefon</label>
+                        <input asp-for="Phone" 
+                               class="w-full px-4 py-3 rounded-xl border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all"
+                               placeholder="0212 xxx xx xx" />
+                    </div>
+                    <div>
+                        <label asp-for="Email" class="block text-sm font-medium text-text-primary mb-2">E-posta</label>
+                        <input asp-for="Email" type="email"
+                               class="w-full px-4 py-3 rounded-xl border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all"
+                               placeholder="info@yayinevi.com" />
+                        <span asp-validation-for="Email" class="text-sm text-danger mt-1"></span>
+                    </div>
+                </div>
+
+                <!-- Website & Logo -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                        <label asp-for="Website" class="block text-sm font-medium text-text-primary mb-2">Website</label>
+                        <input asp-for="Website" 
+                               class="w-full px-4 py-3 rounded-xl border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all"
+                               placeholder="https://www.yayinevi.com" />
+                        <span asp-validation-for="Website" class="text-sm text-danger mt-1"></span>
+                    </div>
+                    <div>
+                        <label asp-for="LogoUrl" class="block text-sm font-medium text-text-primary mb-2">Logo URL</label>
+                        <input asp-for="LogoUrl" 
+                               class="w-full px-4 py-3 rounded-xl border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all"
+                               placeholder="https://..." />
+                    </div>
+                </div>
+
+                <!-- Açıklama -->
+                <div>
+                    <label asp-for="Description" class="block text-sm font-medium text-text-primary mb-2">Açıklama</label>
+                    <textarea asp-for="Description" rows="3"
+                              class="w-full px-4 py-3 rounded-xl border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all resize-none"
+                              placeholder="Yayınevi hakkında kısa bilgi..."></textarea>
+                </div>
+
+                <!-- Aktif -->
+                <div>
+                    <label class="flex items-center gap-3 cursor-pointer">
+                        <input asp-for="IsActive" type="checkbox" 
+                               class="w-5 h-5 rounded border-border text-accent focus:ring-accent focus:ring-offset-0 bg-bg-secondary" />
+                        <div>
+                            <span class="font-medium text-text-primary">Aktif</span>
+                            <p class="text-xs text-text-muted">Bu yayınevi seçeneklerde görünsün</p>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="px-6 py-4 bg-bg-secondary/50 border-t border-border flex items-center justify-end gap-3">
+                <a href="@Url.Action("Index")" class="px-5 py-2.5 rounded-xl font-medium text-text-secondary hover:text-text-primary bg-bg-secondary hover:bg-bg-tertiary border border-border transition-all">İptal</a>
+                <button type="submit" class="px-5 py-2.5 rounded-xl font-semibold text-white bg-accent hover:bg-accent-hover transition-all">
+                    <i class="fa-solid fa-save mr-2"></i>@(isEdit ? "Güncelle" : "Kaydet")
+                </button>
+            </div>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,278 @@
+@model Kutuphane.Models.ViewModels.LoanFormViewModel
+@{
+    ViewData["Title"] = "Ödünç Ver";
+    var libraries = ViewBag.Libraries as List<SelectListItem> ?? new();
+}
+
+<div class="max-w-4xl mx-auto py-6 px-4">
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold text-text-primary">Ödünç Ver</h1>
+        <p class="text-sm text-text-muted mt-1">Üye seçin ve kitap ekleyin</p>
+    </div>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="mb-4 p-4 rounded-lg bg-red-500/10 border border-red-500/30 text-red-600 text-sm">
+            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+            {
+                <p><i class="fa-solid fa-exclamation-circle mr-1"></i>@error.ErrorMessage</p>
+            }
+        </div>
+    }
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Left: Member Selection -->
+        <div class="lg:col-span-1">
+            <div class="bg-bg-primary rounded-xl border border-border p-5 sticky top-6">
+                <h2 class="font-semibold text-text-primary mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-user text-accent"></i>Üye Seç
+                </h2>
+
+                <div class="space-y-4">
+                    <div class="relative z-30">
+                        <div data-dynamic-select
+                             data-search-url="/Loan/SearchMember"
+                             data-name="MemberId"
+                             data-placeholder="Üye ara..."
+                             data-min-chars="2"
+                             id="memberSelect">
+                        </div>
+                    </div>
+
+                    <!-- Member Info Card (shown after selection) -->
+                    <div id="memberInfo" class="hidden">
+                        <div class="p-4 rounded-lg bg-accent/5 border border-accent/20">
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center">
+                                    <i class="fa-solid fa-user text-accent"></i>
+                                </div>
+                                <div>
+                                    <div id="memberName" class="font-medium text-text-primary">-</div>
+                                    <div id="memberCard" class="text-xs text-text-muted">-</div>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 text-xs">
+                                <div class="p-2 bg-bg-secondary rounded">
+                                    <div class="text-text-muted">Limit</div>
+                                    <div id="memberLimit" class="font-semibold text-text-primary">0/0</div>
+                                </div>
+                                <div class="p-2 bg-bg-secondary rounded">
+                                    <div class="text-text-muted">Ödünç Süresi</div>
+                                    <div id="memberDays" class="font-semibold text-text-primary">- gün</div>
+                                </div>
+                            </div>
+                            <div id="memberWarning" class="hidden mt-3 p-2 rounded bg-red-500/10 text-red-600 text-xs">
+                                <i class="fa-solid fa-exclamation-triangle mr-1"></i>
+                                <span></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Library Selection -->
+                    <div>
+                        <label class="block text-xs text-text-muted mb-1">Kütüphane</label>
+                        <select id="librarySelect" name="LibraryId" class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm">
+                            @foreach (var lib in libraries) { <option value="@lib.Value">@lib.Text</option> }
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Book Selection & Cart -->
+        <div class="lg:col-span-2 space-y-4">
+            <!-- Book Search -->
+            <div class="bg-bg-primary rounded-xl border border-border p-5">
+                <h2 class="font-semibold text-text-primary mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-book text-emerald-500"></i>Kitap Ekle
+                </h2>
+                <div class="relative z-20">
+                    <div data-dynamic-select
+                         data-search-url="/Loan/SearchCopy"
+                         data-name="tempBookCopy"
+                         data-placeholder="Barkod veya kitap adı ile ara..."
+                         data-min-chars="2"
+                         id="bookSelect">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Selected Books Cart -->
+            <div class="bg-bg-primary rounded-xl border border-border overflow-hidden">
+                <div class="px-5 py-4 border-b border-border flex items-center justify-between">
+                    <h3 class="font-semibold text-text-primary">Seçilen Kitaplar</h3>
+                    <span id="cartCount" class="text-sm text-text-muted">0 kitap</span>
+                </div>
+
+                <div id="bookCart" class="divide-y divide-border min-h-[200px]">
+                    <div id="emptyCart" class="p-8 text-center">
+                        <i class="fa-solid fa-cart-shopping text-3xl text-text-muted mb-2 opacity-30"></i>
+                        <p class="text-text-muted text-sm">Henüz kitap eklenmedi</p>
+                        <p class="text-text-muted text-xs mt-1">Yukarıdan kitap arayın ve ekleyin</p>
+                    </div>
+                </div>
+
+                <!-- Submit -->
+                <div id="cartActions" class="hidden px-5 py-4 border-t border-border bg-bg-secondary/50">
+                    <form asp-action="CreateBulk" method="post" id="loanForm">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="MemberId" id="formMemberId" />
+                        <input type="hidden" name="LibraryId" id="formLibraryId" />
+                        <div id="formCopies"></div>
+                        <div class="flex items-center justify-between">
+                            <div class="text-sm text-text-muted">
+                                Son iade: <span id="dueDate" class="font-medium text-text-primary">-</span>
+                            </div>
+                            <button type="submit" class="px-6 py-2.5 rounded-lg text-sm font-medium text-white bg-accent hover:bg-accent-hover flex items-center gap-2">
+                                <i class="fa-solid fa-hand-holding"></i>Ödünç Ver
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let selectedMember = null;
+    let memberInfo = { maxBooks: 3, loanDays: 14, activeLoans: 0 };
+    let cartItems = [];
+
+    // Member selection - watch for hidden input changes
+    const memberContainer = document.getElementById('memberSelect');
+    setInterval(() => {
+        const hiddenInput = memberContainer?.querySelector('input[name="MemberId"]');
+        if (hiddenInput && hiddenInput.value && hiddenInput.value !== selectedMember) {
+            selectedMember = hiddenInput.value;
+            loadMemberInfo(selectedMember);
+        }
+    }, 500);
+
+    // Book selection - use event delegation on dropdown clicks
+    document.addEventListener('click', function(e) {
+        const option = e.target.closest('.ds-option');
+        if (option && option.closest('#bookSelect')) {
+            setTimeout(() => {
+                const hiddenInput = document.querySelector('#bookSelect input[name="tempBookCopy"]');
+                const text = option.querySelector('span')?.textContent || option.textContent;
+                if (hiddenInput && hiddenInput.value) {
+                    addToCart(hiddenInput.value, text.trim());
+                    // Clear the selection after adding
+                    setTimeout(() => {
+                        const removeBtn = document.querySelector('#bookSelect .ds-tag button');
+                        if (removeBtn) removeBtn.click();
+                    }, 200);
+                }
+            }, 100);
+        }
+    });
+
+    async function loadMemberInfo(memberId) {
+        try {
+            const res = await fetch('/Loan/GetMemberInfo?id=' + memberId);
+            const data = await res.json();
+            if (data.success) {
+                memberInfo = data;
+                document.getElementById('memberInfo').classList.remove('hidden');
+                document.getElementById('memberName').textContent = data.name;
+                document.getElementById('memberCard').textContent = data.card || data.identity;
+                document.getElementById('memberLimit').textContent = data.activeLoans + '/' + data.maxBooks;
+                document.getElementById('memberDays').textContent = data.loanDays + ' gün';
+                
+                const warning = document.getElementById('memberWarning');
+                if (data.hasOverdue) {
+                    warning.classList.remove('hidden');
+                    warning.querySelector('span').textContent = 'Gecikmiş kitap var! Ödünç verilemez.';
+                } else if (data.activeLoans >= data.maxBooks) {
+                    warning.classList.remove('hidden');
+                    warning.querySelector('span').textContent = 'Limit dolu! Ödünç verilemez.';
+                } else {
+                    warning.classList.add('hidden');
+                }
+
+                updateDueDate(data.loanDays);
+            }
+        } catch (e) { console.error(e); }
+    }
+
+    function addToCart(copyId, text) {
+        if (!selectedMember) {
+            alert('Önce üye seçmelisiniz!');
+            return;
+        }
+        const remaining = memberInfo.maxBooks - memberInfo.activeLoans - cartItems.length;
+        if (remaining <= 0) {
+            alert('Üye limiti dolu! Daha fazla kitap eklenemez.');
+            return;
+        }
+        if (cartItems.some(c => c.id === copyId)) {
+            alert('Bu kitap zaten sepette.');
+            return;
+        }
+        cartItems.push({ id: copyId, text: text });
+        renderCart();
+    }
+
+    function removeFromCart(copyId) {
+        cartItems = cartItems.filter(c => c.id !== copyId);
+        renderCart();
+    }
+
+    function renderCart() {
+        const cart = document.getElementById('bookCart');
+        const actions = document.getElementById('cartActions');
+        const count = document.getElementById('cartCount');
+        const formCopies = document.getElementById('formCopies');
+
+        count.textContent = cartItems.length + ' kitap';
+
+        if (cartItems.length === 0) {
+            cart.innerHTML = `
+                <div class="p-8 text-center">
+                    <i class="fa-solid fa-cart-shopping text-3xl text-text-muted mb-2 opacity-30"></i>
+                    <p class="text-text-muted text-sm">Henüz kitap eklenmedi</p>
+                    <p class="text-text-muted text-xs mt-1">Yukarıdan kitap arayın ve ekleyin</p>
+                </div>`;
+            actions.classList.add('hidden');
+            formCopies.innerHTML = '';
+            return;
+        }
+
+        actions.classList.remove('hidden');
+
+        // Update form
+        formCopies.innerHTML = cartItems.map(c => 
+            '<input type="hidden" name="CopyIds" value="' + c.id + '" />'
+        ).join('');
+        document.getElementById('formMemberId').value = selectedMember;
+        document.getElementById('formLibraryId').value = document.getElementById('librarySelect').value;
+
+        // Render cart items
+        cart.innerHTML = cartItems.map(c => `
+            <div class="flex items-center gap-4 px-5 py-3 border-b border-border">
+                <div class="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center">
+                    <i class="fa-solid fa-book text-emerald-600"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="font-medium text-text-primary text-sm truncate">${c.text}</div>
+                </div>
+                <button type="button" onclick="window.removeCartItem('${c.id}')" 
+                        class="p-2 rounded-lg hover:bg-red-500/10 text-red-500 transition-colors">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+            </div>
+        `).join('');
+    }
+
+    function updateDueDate(days) {
+        const due = new Date();
+        due.setDate(due.getDate() + days);
+        document.getElementById('dueDate').textContent = due.toLocaleDateString('tr-TR');
+    }
+
+    window.removeCartItem = function(id) { removeFromCart(id); };
+});
+</script>
+

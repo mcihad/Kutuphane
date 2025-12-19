@@ -1,0 +1,192 @@
+@model Kutuphane.Models.ViewModels.LibrariesDashboardViewModel
+@{
+    ViewData["Title"] = "Kütüphaneler";
+}
+
+<!-- Page Header -->
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+    <div>
+        <h1 class="text-2xl md:text-3xl font-bold text-text-primary">Kütüphaneler</h1>
+        <p class="mt-1 text-text-secondary">Tüm kütüphaneleri yönetin ve istatistikleri görüntüleyin</p>
+    </div>
+    <a href="@Url.Action("Create")" 
+       class="inline-flex items-center justify-center gap-2 px-6 py-3 
+              bg-gradient-to-r from-blue-600 to-blue-700 
+              hover:from-blue-700 hover:to-blue-800
+              text-white font-semibold rounded-xl shadow-lg shadow-blue-500/30
+              transition-all hover:shadow-blue-500/40 active:scale-[0.98]">
+        <i class="fa-solid fa-plus"></i>
+        <span>Yeni Kütüphane</span>
+    </a>
+</div>
+
+<!-- Success Message -->
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="mb-6 p-4 bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 rounded-xl">
+        <div class="flex items-center gap-3">
+            <i class="fa-solid fa-check-circle text-green-500 dark:text-green-400"></i>
+            <p class="text-sm text-green-700 dark:text-green-300">@TempData["SuccessMessage"]</p>
+        </div>
+    </div>
+}
+
+<!-- Stats Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-8">
+    <!-- Toplam Kütüphane -->
+    <div class="group p-6 bg-bg-primary rounded-2xl border border-border shadow-sm hover:shadow-md hover:border-accent/30 transition-all duration-300">
+        <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                <i class="fa-solid fa-building-columns text-blue-600 dark:text-blue-400 text-2xl"></i>
+            </div>
+            <div>
+                <p class="text-3xl font-bold text-text-primary">@Model.TotalLibraries</p>
+                <p class="text-sm text-text-muted">Toplam Kütüphane</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Aktif Kütüphane -->
+    <div class="group p-6 bg-bg-primary rounded-2xl border border-border shadow-sm hover:shadow-md hover:border-accent/30 transition-all duration-300">
+        <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-green-100 dark:bg-green-900/30 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                <i class="fa-solid fa-circle-check text-green-600 dark:text-green-400 text-2xl"></i>
+            </div>
+            <div>
+                <p class="text-3xl font-bold text-text-primary">@Model.ActiveLibraries</p>
+                <p class="text-sm text-text-muted">Aktif Kütüphane</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toplam Kullanıcı -->
+    <div class="group p-6 bg-bg-primary rounded-2xl border border-border shadow-sm hover:shadow-md hover:border-accent/30 transition-all duration-300">
+        <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                <i class="fa-solid fa-users text-purple-600 dark:text-purple-400 text-2xl"></i>
+            </div>
+            <div>
+                <p class="text-3xl font-bold text-text-primary">@Model.TotalUsers</p>
+                <p class="text-sm text-text-muted">Toplam Kullanıcı</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toplam Kitap -->
+    <div class="group p-6 bg-bg-primary rounded-2xl border border-border shadow-sm hover:shadow-md hover:border-accent/30 transition-all duration-300">
+        <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                <i class="fa-solid fa-book text-amber-600 dark:text-amber-400 text-2xl"></i>
+            </div>
+            <div>
+                <p class="text-3xl font-bold text-text-primary">@Model.TotalBooks</p>
+                <p class="text-sm text-text-muted">Toplam Kitap</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Library Cards Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+    @foreach (var library in Model.Libraries)
+    {
+        <div class="group bg-bg-primary rounded-2xl border border-border shadow-sm hover:shadow-lg hover:border-accent/30 transition-all duration-300 overflow-hidden">
+            <!-- Card Header -->
+            <div class="p-6 border-b border-border">
+                <div class="flex items-start justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid fa-building-columns text-white text-lg"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h3 class="font-semibold text-text-primary truncate group-hover:text-accent transition-colors">
+                                @library.Name
+                            </h3>
+                            <p class="text-sm text-text-muted">@library.Code</p>
+                        </div>
+                    </div>
+                    <span class="flex-shrink-0 px-2.5 py-1 text-xs font-medium rounded-full @(library.IsActive ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400" : "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400")">
+                        @(library.IsActive ? "Aktif" : "Pasif")
+                    </span>
+                </div>
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-6 space-y-4">
+                @if (!string.IsNullOrEmpty(library.Address))
+                {
+                    <div class="flex items-start gap-3 text-sm">
+                        <i class="fa-solid fa-location-dot text-text-muted mt-0.5"></i>
+                        <span class="text-text-secondary line-clamp-2">@library.Address</span>
+                    </div>
+                }
+                @if (!string.IsNullOrEmpty(library.Phone))
+                {
+                    <div class="flex items-center gap-3 text-sm">
+                        <i class="fa-solid fa-phone text-text-muted"></i>
+                        <span class="text-text-secondary">@library.Phone</span>
+                    </div>
+                }
+                <div class="flex items-center gap-3 text-sm">
+                    <i class="fa-solid fa-user text-text-muted"></i>
+                    <span class="text-text-secondary">
+                        @if (!string.IsNullOrEmpty(library.PrimaryUserName))
+                        {
+                            <span>@library.PrimaryUserName</span>
+                        }
+                        else
+                        {
+                            <span class="text-text-muted italic">Yetkili atanmamış</span>
+                        }
+                        @if (library.UserCount > 1)
+                        {
+                            <span class="text-text-muted"> (+@(library.UserCount - 1) kişi)</span>
+                        }
+                    </span>
+                </div>
+            </div>
+
+            <!-- Card Footer -->
+            <div class="px-6 py-4 bg-bg-secondary/50 border-t border-border flex items-center justify-between">
+                <span class="text-xs text-text-muted">
+                    <i class="fa-solid fa-calendar mr-1"></i>
+                    @library.CreatedAt.ToString("dd.MM.yyyy")
+                </span>
+                <div class="flex items-center gap-2">
+                    <a href="@Url.Action("Details", new { id = library.Id })" 
+                       class="p-2 rounded-lg text-text-secondary hover:text-accent hover:bg-accent/10 transition-colors"
+                       title="Detay">
+                        <i class="fa-solid fa-eye"></i>
+                    </a>
+                    <a href="@Url.Action("Edit", new { id = library.Id })" 
+                       class="p-2 rounded-lg text-text-secondary hover:text-blue-500 hover:bg-blue-500/10 transition-colors"
+                       title="Düzenle">
+                        <i class="fa-solid fa-pen"></i>
+                    </a>
+                    <a href="@Url.Action("Delete", new { id = library.Id })" 
+                       class="p-2 rounded-lg text-text-secondary hover:text-red-500 hover:bg-red-500/10 transition-colors"
+                       title="Sil">
+                        <i class="fa-solid fa-trash"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (!Model.Libraries.Any())
+{
+    <!-- Empty State -->
+    <div class="text-center py-16">
+        <div class="w-24 h-24 mx-auto mb-6 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center">
+            <i class="fa-solid fa-building-columns text-slate-400 text-4xl"></i>
+        </div>
+        <h3 class="text-xl font-semibold text-text-primary mb-2">Henüz kütüphane yok</h3>
+        <p class="text-text-secondary mb-6">İlk kütüphaneyi ekleyerek başlayın.</p>
+        <a href="@Url.Action("Create")" 
+           class="inline-flex items-center gap-2 px-6 py-3 bg-accent text-white font-medium rounded-xl hover:bg-accent-hover transition-colors">
+            <i class="fa-solid fa-plus"></i>
+            Yeni Kütüphane Ekle
+        </a>
+    </div>
+}

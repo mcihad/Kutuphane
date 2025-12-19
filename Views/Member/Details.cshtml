@@ -1,0 +1,157 @@
+@model Kutuphane.Models.Member
+@{
+    ViewData["Title"] = "Üye Detayı";
+}
+
+<div class="max-w-5xl mx-auto py-8 px-4">
+    <!-- Header -->
+    <div class="mb-6">
+        <nav class="flex items-center gap-2 text-sm text-text-muted mb-2">
+            <a href="@Url.Action("Index")" class="hover:text-accent transition-colors">
+                <i class="fa-solid fa-users mr-1"></i>Üyeler
+            </a>
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+            <span class="text-text-primary">@Model.FullName</span>
+        </nav>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Sol Kolon: Profil Kartı -->
+        <div class="lg:col-span-1 space-y-6">
+            <div class="bg-bg-primary rounded-2xl border border-border p-6 shadow-sm text-center relative overflow-hidden">
+                @if (Model.IsActive)
+                {
+                    <div class="absolute top-4 right-4 text-xs font-bold text-green-600 bg-green-100 px-2 py-1 rounded-full">AKTİF</div>
+                }
+                else
+                {
+                     <div class="absolute top-4 right-4 text-xs font-bold text-red-600 bg-red-100 px-2 py-1 rounded-full">PASİF</div>
+                }
+
+                <div class="w-24 h-24 mx-auto rounded-full bg-accent text-white flex items-center justify-center text-3xl font-bold mb-4 shadow-lg shadow-accent/30">
+                     @Model.FirstName.Substring(0, 1)@Model.LastName.Substring(0, 1)
+                </div>
+                <h2 class="text-xl font-bold text-text-primary">@Model.FullName</h2>
+                <p class="text-sm text-text-muted mt-1">@Model.MemberType?.Name</p>
+                <p class="text-xs text-text-secondary mt-1">Kayıt: @Model.CreatedAt.ToString("d")</p>
+
+                <div class="mt-6 flex gap-2 justify-center">
+                    <a href="@Url.Action("Edit", new { id = Model.Id })" class="px-4 py-2 bg-accent text-white rounded-lg hover:bg-accent-hover transition-colors text-sm font-medium">
+                        <i class="fa-solid fa-edit mr-1"></i>Düzenle
+                    </a>
+                     <form asp-action="Delete" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Bu üyeyi silmek istediğinize emin misiniz?');">
+                        <button type="submit" class="px-4 py-2 bg-red-50 text-red-600 border border-red-200 rounded-lg hover:bg-red-100 transition-colors text-sm font-medium">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+             <!-- İletişim Kartı -->
+            <div class="bg-bg-primary rounded-2xl border border-border p-6 shadow-sm">
+                <h3 class="text-sm font-semibold text-text-primary mb-4 uppercase tracking-wider">İletişim Bilgileri</h3>
+                <div class="space-y-4">
+                    <div class="flex items-start gap-3">
+                        <i class="fa-solid fa-envelope text-text-muted mt-1 w-4"></i>
+                        <div>
+                            <span class="block text-xs text-text-muted">E-posta</span>
+                            <span class="text-sm text-text-primary">@(Model.Email ?? "-")</span>
+                        </div>
+                    </div>
+                     <div class="flex items-start gap-3">
+                        <i class="fa-solid fa-phone text-text-muted mt-1 w-4"></i>
+                        <div>
+                            <span class="block text-xs text-text-muted">Telefon</span>
+                            <span class="text-sm text-text-primary">@(Model.Phone ?? "-")</span>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <i class="fa-solid fa-location-dot text-text-muted mt-1 w-4"></i>
+                        <div>
+                            <span class="block text-xs text-text-muted">Adres</span>
+                            <span class="text-sm text-text-primary">@(Model.Address ?? "-")</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sağ Kolon: Detaylar ve İstatistikler -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- İstatistikler -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div class="bg-bg-primary p-4 rounded-xl border border-border text-center">
+                    <div class="text-2xl font-bold text-accent">0</div>
+                    <div class="text-xs text-text-muted mt-1">Ödünç Kitap</div>
+                </div>
+                <div class="bg-bg-primary p-4 rounded-xl border border-border text-center">
+                    <div class="text-2xl font-bold text-green-600">0</div>
+                    <div class="text-xs text-text-muted mt-1">İade Edilen</div>
+                </div>
+                <div class="bg-bg-primary p-4 rounded-xl border border-border text-center">
+                    <div class="text-2xl font-bold text-red-600">0</div>
+                    <div class="text-xs text-text-muted mt-1">Gecikmiş</div>
+                </div>
+                <div class="bg-bg-primary p-4 rounded-xl border border-border text-center">
+                    <div class="text-2xl font-bold text-text-primary">@Model.MemberType?.LoanPeriodDays</div>
+                    <div class="text-xs text-text-muted mt-1">Gün Hak</div>
+                </div>
+            </div>
+
+            <!-- Üyelik Bilgileri -->
+             <div class="bg-bg-primary rounded-2xl border border-border p-6 shadow-sm">
+                <h3 class="text-lg font-semibold text-text-primary mb-4 flex items-center gap-2">
+                     <i class="fa-solid fa-info-circle text-accent"></i>
+                     Üyelik Detayları
+                </h3>
+                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-6">
+                    <div>
+                        <dt class="text-xs text-text-muted mb-1">Kimlik Numarası</dt>
+                        <dd class="text-sm font-medium text-text-primary">@Model.IdentityNumber</dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs text-text-muted mb-1">Kayıtlı Kütüphane</dt>
+                        <dd class="text-sm font-medium text-text-primary">@Model.Library?.Name</dd>
+                    </div>
+                     <div>
+                        <dt class="text-xs text-text-muted mb-1">Kart Numarası</dt>
+                         <dd class="text-sm font-medium text-text-primary flex items-center gap-2">
+                             @if (!string.IsNullOrEmpty(Model.CardNumber))
+                             {
+                                 <i class="fa-solid fa-barcode text-text-muted"></i> @Model.CardNumber
+                             }
+                             else
+                             {
+                                 <span class="text-text-muted">-</span>
+                             }
+                        </dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs text-text-muted mb-1">Üyelik Bitiş</dt>
+                        <dd class="text-sm font-medium text-text-primary">
+                            @(Model.ExpiryDate?.ToString("d") ?? "Süresiz")
+                        </dd>
+                    </div>
+                     <div class="col-span-2">
+                        <dt class="text-xs text-text-muted mb-1">Notlar</dt>
+                        <dd class="text-sm text-text-secondary bg-bg-secondary p-3 rounded-lg border border-border">
+                            @(string.IsNullOrEmpty(Model.Notes) ? "Not yok." : Model.Notes)
+                        </dd>
+                    </div>
+                </dl>
+             </div>
+
+             <!-- Son Hareketler (Placeholder) -->
+             <div class="bg-bg-primary rounded-2xl border border-border overflow-hidden">
+                 <div class="px-6 py-4 border-b border-border flex items-center justify-between">
+                     <h3 class="font-semibold text-text-primary">Son Hareketler</h3>
+                     <span class="text-xs text-text-muted">Henüz işlem yok</span>
+                 </div>
+                 <div class="p-8 text-center text-text-muted">
+                     <i class="fa-solid fa-clock-rotate-left text-3xl mb-3 opacity-50"></i>
+                     <p>Bu üyenin henüz bir kitap hareketi bulunmamaktadır.</p>
+                 </div>
+             </div>
+        </div>
+    </div>
+</div>

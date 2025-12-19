@@ -1,0 +1,332 @@
+@model Kutuphane.Models.ViewModels.BookDetailViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    var primaryAuthor = Model.Authors.OrderBy(a => a.Order).FirstOrDefault();
+}
+
+<!-- Breadcrumb -->
+<nav class="flex items-center gap-2 text-sm mb-6">
+    <a href="@Url.Action("Index")" class="text-text-muted hover:text-accent transition-colors">
+        <i class="fa-solid fa-book"></i> Kitaplar
+    </a>
+    <i class="fa-solid fa-chevron-right text-xs text-text-muted"></i>
+    <span class="text-text-primary truncate max-w-[200px]">@Model.Title</span>
+</nav>
+
+<!-- Alerts -->
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="mb-4 p-4 bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 rounded-xl flex items-center gap-3">
+        <i class="fa-solid fa-check-circle text-green-500"></i>
+        <p class="text-sm text-green-700 dark:text-green-300">@TempData["SuccessMessage"]</p>
+    </div>
+}
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Sol: Kapak ve Temel Bilgiler -->
+    <div class="space-y-6">
+        <!-- Kapak -->
+        <div class="bg-bg-primary rounded-xl border border-border overflow-hidden">
+            <div class="aspect-[3/4] bg-gradient-to-br from-slate-700 to-slate-900 relative">
+                @if (!string.IsNullOrEmpty(Model.CoverImageUrl))
+                {
+                    <img src="@Model.CoverImageUrl" alt="@Model.Title" class="w-full h-full object-cover" />
+                }
+                else
+                {
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <i class="fa-solid fa-book text-8xl text-slate-500"></i>
+                    </div>
+                }
+            </div>
+            
+            <!-- QR Code -->
+            <div class="p-4 border-t border-border">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-text-muted">Kitap UUID</p>
+                        <code class="text-xs text-text-secondary">@Model.Uuid.ToString().Substring(0, 8)...</code>
+                    </div>
+                    <button onclick="generateQR('@Model.Uuid')" class="p-2 rounded-lg bg-bg-secondary hover:bg-bg-tertiary transition-colors" title="QR Kod Oluştur">
+                        <i class="fa-solid fa-qrcode text-text-muted"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- İşlemler -->
+        <div class="bg-bg-primary rounded-xl border border-border p-4 space-y-2">
+            <a href="@Url.Action("Edit", new { id = Model.Id })" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-bg-secondary transition-colors w-full">
+                <i class="fa-solid fa-pen text-blue-500 w-5"></i>
+                <span class="text-text-primary">Kitabı Düzenle</span>
+            </a>
+            <a href="@Url.Action("CreateEdition", new { bookId = Model.Id })" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-bg-secondary transition-colors w-full">
+                <i class="fa-solid fa-plus text-green-500 w-5"></i>
+                <span class="text-text-primary">Yeni Baskı Ekle</span>
+            </a>
+            @if (User.IsInRole("SuperAdmin") || User.IsInRole("Admin"))
+            {
+                <form asp-action="Delete" method="post" onsubmit="return confirm('Bu kitabı silmek istediğinize emin misiniz?');" class="w-full">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-red-500/10 transition-colors w-full text-left">
+                        <i class="fa-solid fa-trash text-red-500 w-5"></i>
+                        <span class="text-red-500">Kitabı Sil</span>
+                    </button>
+                </form>
+            }
+        </div>
+
+        <!-- İstatistikler -->
+        <div class="bg-bg-primary rounded-xl border border-border p-4">
+            <h3 class="font-semibold text-text-primary mb-3">İstatistikler</h3>
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-bg-secondary rounded-lg p-3 text-center">
+                    <p class="text-2xl font-bold text-accent">@Model.Editions.Count</p>
+                    <p class="text-xs text-text-muted">Baskı</p>
+                </div>
+                <div class="bg-bg-secondary rounded-lg p-3 text-center">
+                    <p class="text-2xl font-bold text-green-500">@Model.Editions.Sum(e => e.AvailableCopyCount)</p>
+                    <p class="text-xs text-text-muted">Müsait Kopya</p>
+                </div>
+                <div class="bg-bg-secondary rounded-lg p-3 text-center">
+                    <p class="text-2xl font-bold text-blue-500">@Model.Editions.Sum(e => e.CopyCount)</p>
+                    <p class="text-xs text-text-muted">Toplam Kopya</p>
+                </div>
+                <div class="bg-bg-secondary rounded-lg p-3 text-center">
+                    <p class="text-2xl font-bold text-purple-500">@Model.VolumeCount</p>
+                    <p class="text-xs text-text-muted">Cilt</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sağ: Detaylar -->
+    <div class="lg:col-span-2 space-y-6">
+        <!-- Başlık ve Yazarlar -->
+        <div class="bg-bg-primary rounded-xl border border-border p-6">
+            <h1 class="text-2xl font-bold text-text-primary">@Model.Title</h1>
+            @if (!string.IsNullOrEmpty(Model.Subtitle))
+            {
+                <p class="text-lg text-text-secondary mt-1">@Model.Subtitle</p>
+            }
+            @if (!string.IsNullOrEmpty(Model.OriginalTitle))
+            {
+                <p class="text-sm text-text-muted mt-2 italic">Orijinal: @Model.OriginalTitle</p>
+            }
+
+            <!-- Yazarlar -->
+            <div class="flex flex-wrap gap-3 mt-4">
+                @foreach (var author in Model.Authors.OrderBy(a => a.Order))
+                {
+                    <div class="flex items-center gap-2 bg-bg-secondary rounded-full px-3 py-1.5">
+                        <div class="w-6 h-6 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center overflow-hidden">
+                            @if (!string.IsNullOrEmpty(author.PhotoUrl))
+                            {
+                                <img src="@author.PhotoUrl" class="w-full h-full object-cover" />
+                            }
+                            else
+                            {
+                                <span class="text-white text-xs">@author.AuthorName.Substring(0, 1)</span>
+                            }
+                        </div>
+                        <span class="text-sm text-text-primary">@author.AuthorName</span>
+                        @if (author.Role != "Yazar")
+                        {
+                            <span class="text-xs text-text-muted">(@author.Role)</span>
+                        }
+                    </div>
+                }
+            </div>
+
+            <!-- Meta Bilgiler -->
+            <div class="flex flex-wrap gap-4 mt-4 pt-4 border-t border-border text-sm">
+                @if (!string.IsNullOrEmpty(Model.OriginalLanguage))
+                {
+                    <span class="text-text-secondary"><i class="fa-solid fa-language mr-1 text-text-muted"></i>@Model.OriginalLanguage</span>
+                }
+                @if (Model.FirstPublishedYear.HasValue)
+                {
+                    <span class="text-text-secondary"><i class="fa-solid fa-calendar mr-1 text-text-muted"></i>@Model.FirstPublishedYear</span>
+                }
+                @if (!string.IsNullOrEmpty(Model.SeriesName))
+                {
+                    <span class="text-text-secondary"><i class="fa-solid fa-layer-group mr-1 text-text-muted"></i>@Model.SeriesName @(Model.SeriesOrder.HasValue ? $"#{Model.SeriesOrder}" : "")</span>
+                }
+            </div>
+        </div>
+
+        <!-- Kategoriler -->
+        @if (Model.Categories.Any())
+        {
+            <div class="bg-bg-primary rounded-xl border border-border p-6">
+                <h3 class="font-semibold text-text-primary mb-3">Kategoriler</h3>
+                <div class="flex flex-wrap gap-2">
+                    @foreach (var cat in Model.Categories)
+                    {
+                        <a href="@Url.Action("Index", new { categoryId = cat.CategoryId })" 
+                           class="px-3 py-1.5 rounded-lg @(cat.IsPrimary ? "bg-accent text-white" : "bg-bg-secondary text-text-secondary hover:bg-bg-tertiary") transition-colors text-sm">
+                            @if (cat.IsPrimary) { <i class="fa-solid fa-star mr-1"></i> }
+                            @cat.CategoryName
+                        </a>
+                    }
+                </div>
+            </div>
+        }
+
+        <!-- Açıklama -->
+        @if (!string.IsNullOrEmpty(Model.Description))
+        {
+            <div class="bg-bg-primary rounded-xl border border-border p-6">
+                <h3 class="font-semibold text-text-primary mb-3">Özet</h3>
+                <div class="prose prose-sm dark:prose-invert max-w-none text-text-secondary">
+                    @Html.Raw(Model.Description.Replace("\n", "<br/>"))
+                </div>
+            </div>
+        }
+
+        <!-- Anahtar Kelimeler -->
+        @if (!string.IsNullOrEmpty(Model.Keywords))
+        {
+            <div class="bg-bg-primary rounded-xl border border-border p-6">
+                <h3 class="font-semibold text-text-primary mb-3">Anahtar Kelimeler</h3>
+                <div class="flex flex-wrap gap-2">
+                    @foreach (var keyword in Model.Keywords.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                    {
+                        <span class="px-2 py-1 bg-bg-secondary rounded text-xs text-text-muted">#@keyword</span>
+                    }
+                </div>
+            </div>
+        }
+
+        <!-- Baskılar -->
+        <div class="bg-bg-primary rounded-xl border border-border overflow-hidden">
+            <div class="px-6 py-4 border-b border-border flex items-center justify-between">
+                <h3 class="font-semibold text-text-primary">Baskılar</h3>
+                <a href="@Url.Action("CreateEdition", new { bookId = Model.Id })" class="text-sm text-accent hover:underline">
+                    <i class="fa-solid fa-plus mr-1"></i>Yeni Baskı
+                </a>
+            </div>
+            
+            @if (Model.Editions.Any())
+            {
+                <div class="divide-y divide-border">
+                    @foreach (var edition in Model.Editions)
+                    {
+                        <div class="p-4 hover:bg-bg-secondary/50 transition-colors">
+                            <div class="flex gap-4">
+                                <!-- Mini Kapak -->
+                                <div class="w-16 h-24 bg-gradient-to-br from-slate-600 to-slate-800 rounded-lg flex-shrink-0 overflow-hidden">
+                                    @if (!string.IsNullOrEmpty(edition.CoverImageUrl))
+                                    {
+                                        <img src="@edition.CoverImageUrl" class="w-full h-full object-cover" />
+                                    }
+                                    else
+                                    {
+                                        <div class="w-full h-full flex items-center justify-center">
+                                            <i class="fa-solid fa-book text-slate-500"></i>
+                                        </div>
+                                    }
+                                </div>
+
+                                <!-- Baskı Bilgileri -->
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <div>
+                                            <h4 class="font-medium text-text-primary">
+                                                @(edition.EditionTitle ?? $"{edition.EditionNumber}. Baskı")
+                                            </h4>
+                                            @if (!string.IsNullOrEmpty(edition.PublisherName))
+                                            {
+                                                <p class="text-sm text-text-secondary">@edition.PublisherName</p>
+                                            }
+                                        </div>
+                                        <div class="flex items-center gap-1">
+                                            <span class="px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs">
+                                                @edition.AvailableCopyCount/@edition.CopyCount
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs text-text-muted">
+                                        @if (edition.PublishedYear.HasValue)
+                                        {
+                                            <span><i class="fa-solid fa-calendar mr-1"></i>@edition.PublishedYear</span>
+                                        }
+                                        @if (!string.IsNullOrEmpty(edition.Isbn13))
+                                        {
+                                            <span><i class="fa-solid fa-barcode mr-1"></i>@edition.Isbn13</span>
+                                        }
+                                        @if (edition.PageCount.HasValue)
+                                        {
+                                            <span><i class="fa-solid fa-file mr-1"></i>@edition.PageCount sayfa</span>
+                                        }
+                                        @if (!string.IsNullOrEmpty(edition.LanguageName))
+                                        {
+                                            <span><i class="fa-solid fa-language mr-1"></i>@edition.LanguageName</span>
+                                        }
+                                    </div>
+
+                                    @if (edition.TranslatorNames.Any())
+                                    {
+                                        <p class="text-xs text-text-muted mt-1">
+                                            <i class="fa-solid fa-user-pen mr-1"></i>Çev: @string.Join(", ", edition.TranslatorNames)
+                                        </p>
+                                    }
+
+                                    <div class="flex gap-2 mt-3">
+                                        <a href="@Url.Action("EditionDetails", new { id = edition.Id })" class="px-2 py-1 text-xs bg-bg-secondary hover:bg-bg-tertiary rounded transition-colors">
+                                            <i class="fa-solid fa-eye mr-1"></i>Detay
+                                        </a>
+                                        <a href="@Url.Action("AddCopy", new { editionId = edition.Id })" class="px-2 py-1 text-xs bg-accent/10 text-accent hover:bg-accent/20 rounded transition-colors">
+                                            <i class="fa-solid fa-plus mr-1"></i>Kopya Ekle
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="p-8 text-center">
+                    <i class="fa-solid fa-layer-group text-3xl text-text-muted mb-2"></i>
+                    <p class="text-text-muted">Henüz baskı eklenmemiş.</p>
+                    <a href="@Url.Action("CreateEdition", new { bookId = Model.Id })" class="inline-block mt-3 px-4 py-2 bg-accent text-white text-sm rounded-lg hover:bg-accent-hover transition-colors">
+                        İlk Baskıyı Ekle
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- QR Modal -->
+<div id="qrModal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/50" onclick="closeQRModal()"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-bg-primary rounded-xl p-6 max-w-sm w-full">
+        <h3 class="font-semibold text-text-primary mb-4">QR Kod</h3>
+        <div id="qrCode" class="flex items-center justify-center bg-white p-4 rounded-lg"></div>
+        <button onclick="closeQRModal()" class="w-full mt-4 px-4 py-2 bg-bg-secondary rounded-lg text-text-secondary hover:bg-bg-tertiary transition-colors">
+            Kapat
+        </button>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+    <script>
+        function generateQR(uuid) {
+            const qr = qrcode(0, 'M');
+            qr.addData(uuid);
+            qr.make();
+            document.getElementById('qrCode').innerHTML = qr.createImgTag(6);
+            document.getElementById('qrModal').classList.remove('hidden');
+        }
+
+        function closeQRModal() {
+            document.getElementById('qrModal').classList.add('hidden');
+        }
+    </script>
+}

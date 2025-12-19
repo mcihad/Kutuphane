@@ -1,0 +1,136 @@
+@model Kutuphane.Models.BookEdition
+@{
+    ViewData["Title"] = "Basım Detayı";
+}
+
+<div class="max-w-5xl mx-auto py-6 px-4">
+    <!-- Header -->
+    <div class="mb-6">
+        <nav class="flex items-center gap-2 text-sm text-text-muted mb-1">
+            <a href="@Url.Action("Index")" class="hover:text-accent"><i class="fa-solid fa-book mr-1"></i>Kitaplar</a>
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+            <a href="@Url.Action("Details", new { id = Model.BookId })" class="hover:text-accent">@Model.Book?.Title</a>
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+            <span class="text-text-primary">Basım</span>
+        </nav>
+        <div class="flex items-center justify-between">
+            <h1 class="text-2xl font-bold text-text-primary">@(Model.Publisher?.Name ?? "Yayınevi Belirtilmemiş")</h1>
+            <div class="flex gap-2">
+                <a href="@Url.Action("EditEdition", new { id = Model.Id })" class="px-4 py-2 rounded-lg text-sm text-text-muted hover:text-text-primary bg-bg-secondary border border-border">
+                    <i class="fa-solid fa-pen mr-1"></i>Düzenle
+                </a>
+                <a href="@Url.Action("AddCopy", new { editionId = Model.Id })" class="px-4 py-2 rounded-lg text-sm font-medium text-white bg-accent hover:bg-accent-hover">
+                    <i class="fa-solid fa-plus mr-1"></i>Kopya Ekle
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Left: Edition Info -->
+        <div class="lg:col-span-1 space-y-4">
+            <div class="bg-bg-primary rounded-xl border border-border p-4">
+                <h3 class="font-semibold text-text-primary mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group text-accent"></i>Basım Bilgileri
+                </h3>
+                <dl class="space-y-2 text-sm">
+                    <div class="flex justify-between">
+                        <dt class="text-text-muted">ISBN-13</dt>
+                        <dd class="text-text-primary font-mono">@(Model.Isbn13 ?? "-")</dd>
+                    </div>
+                    <div class="flex justify-between">
+                        <dt class="text-text-muted">ISBN-10</dt>
+                        <dd class="text-text-primary font-mono">@(Model.Isbn10 ?? "-")</dd>
+                    </div>
+                    <div class="flex justify-between">
+                        <dt class="text-text-muted">Yayın Yılı</dt>
+                        <dd class="text-text-primary">@(Model.PublishedYear?.ToString() ?? "-")</dd>
+                    </div>
+                    <div class="flex justify-between">
+                        <dt class="text-text-muted">Dil</dt>
+                        <dd class="text-text-primary">@(Model.Language?.Name ?? "-")</dd>
+                    </div>
+                    <div class="flex justify-between">
+                        <dt class="text-text-muted">Sayfa</dt>
+                        <dd class="text-text-primary">@(Model.PageCount?.ToString() ?? "-")</dd>
+                    </div>
+                    <div class="flex justify-between">
+                        <dt class="text-text-muted">Cilt</dt>
+                        <dd class="text-text-primary">@(Model.BindingType ?? "-")</dd>
+                    </div>
+                    @if (Model.Translators.Any())
+                    {
+                        <div class="pt-2 border-t border-border">
+                            <dt class="text-text-muted mb-1">Çevirmenler</dt>
+                            <dd class="text-text-primary">
+                                @string.Join(", ", Model.Translators.Select(t => t.Author?.FullName ?? ""))
+                            </dd>
+                        </div>
+                    }
+                </dl>
+            </div>
+
+            <!-- QR Code -->
+            <div class="bg-bg-primary rounded-xl border border-border p-4 text-center">
+                <a href="@Url.Action("QRCode", new { id = Model.Id })" class="inline-block hover:opacity-80 transition-opacity">
+                    <i class="fa-solid fa-qrcode text-4xl text-accent mb-2"></i>
+                    <p class="text-sm text-text-muted">QR Kodu Görüntüle</p>
+                </a>
+            </div>
+        </div>
+
+        <!-- Right: Copies -->
+        <div class="lg:col-span-2">
+            <div class="bg-bg-primary rounded-xl border border-border overflow-hidden">
+                <div class="px-5 py-4 border-b border-border flex items-center justify-between">
+                    <h3 class="font-semibold text-text-primary">Kopyalar (@Model.Copies.Count)</h3>
+                    <a href="@Url.Action("AddCopy", new { editionId = Model.Id })" class="text-sm text-accent hover:underline">
+                        <i class="fa-solid fa-plus mr-1"></i>Yeni Kopya
+                    </a>
+                </div>
+
+                @if (Model.Copies.Any())
+                {
+                    <div class="divide-y divide-border">
+                        @foreach (var copy in Model.Copies)
+                        {
+                            <div class="px-5 py-4 hover:bg-bg-secondary/50 transition-colors">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center">
+                                        <i class="fa-solid fa-book text-accent"></i>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex items-center gap-2">
+                                            <span class="font-medium text-text-primary">@(copy.InventoryNumber ?? copy.Barcode ?? "Kopya #" + copy.Id)</span>
+                                            <span class="text-xs px-2 py-0.5 rounded-full @(copy.Status == Kutuphane.Models.BookCopyStatus.Available ? "bg-green-500/10 text-green-600" : "bg-yellow-500/10 text-yellow-600")">
+                                                @(copy.Status.ToString())
+                                            </span>
+                                        </div>
+                                        <div class="text-xs text-text-muted mt-1">
+                                            @(copy.Library?.Name ?? "Kütüphane Belirtilmemiş") · @copy.ShelfLocation
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <button class="p-2 rounded-lg hover:bg-bg-tertiary text-text-muted hover:text-accent transition-colors" title="Düzenle">
+                                            <i class="fa-solid fa-pen"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="p-8 text-center">
+                        <i class="fa-solid fa-box-open text-3xl text-text-muted mb-2"></i>
+                        <p class="text-text-muted">Henüz kopya eklenmemiş.</p>
+                        <a href="@Url.Action("AddCopy", new { editionId = Model.Id })" class="inline-block mt-3 px-4 py-2 bg-accent text-white text-sm rounded-lg hover:bg-accent-hover transition-colors">
+                            İlk Kopyayı Ekle
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

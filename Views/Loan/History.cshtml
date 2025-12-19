@@ -1,0 +1,62 @@
+@model List<Kutuphane.Models.Loan>
+@{
+    ViewData["Title"] = "Ödünç Geçmişi";
+}
+
+<div class="max-w-6xl mx-auto py-6 px-4">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h1 class="text-2xl font-bold text-text-primary">Ödünç Geçmişi</h1>
+            <p class="text-sm text-text-muted mt-1">Tüm ödünç işlemleri</p>
+        </div>
+        <a href="@Url.Action("Index")" class="px-4 py-2 rounded-lg text-sm text-text-muted hover:text-text-primary bg-bg-secondary border border-border">
+            <i class="fa-solid fa-arrow-left mr-1"></i>Aktif Ödünçler
+        </a>
+    </div>
+
+    <div class="bg-bg-primary rounded-xl border border-border overflow-hidden">
+        <table class="w-full">
+            <thead class="bg-bg-secondary text-xs text-text-muted uppercase">
+                <tr>
+                    <th class="px-4 py-3 text-left">Kitap</th>
+                    <th class="px-4 py-3 text-left">Üye</th>
+                    <th class="px-4 py-3 text-center">Ödünç</th>
+                    <th class="px-4 py-3 text-center">İade</th>
+                    <th class="px-4 py-3 text-center">Durum</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-border">
+                @foreach (var loan in Model)
+                {
+                    <tr class="hover:bg-bg-secondary/50">
+                        <td class="px-4 py-3">
+                            <div class="font-medium text-text-primary">@(loan.BookCopy?.Edition?.Book?.Title ?? "?")</div>
+                        </td>
+                        <td class="px-4 py-3">
+                            <div class="text-text-primary">@(loan.Member?.FullName ?? "?")</div>
+                        </td>
+                        <td class="px-4 py-3 text-center text-sm text-text-muted">@loan.LoanDate.ToString("dd.MM.yy")</td>
+                        <td class="px-4 py-3 text-center text-sm text-text-muted">@(loan.ReturnDate?.ToString("dd.MM.yy") ?? "-")</td>
+                        <td class="px-4 py-3 text-center">
+                            @switch (loan.Status)
+                            {
+                                case Kutuphane.Models.LoanStatus.Returned:
+                                    <span class="px-2 py-1 text-xs rounded-full bg-green-500/10 text-green-600">İade</span>
+                                    break;
+                                case Kutuphane.Models.LoanStatus.Active:
+                                    <span class="px-2 py-1 text-xs rounded-full bg-blue-500/10 text-blue-600">Aktif</span>
+                                    break;
+                                case Kutuphane.Models.LoanStatus.Overdue:
+                                    <span class="px-2 py-1 text-xs rounded-full bg-red-500/10 text-red-600">Gecikmiş</span>
+                                    break;
+                                default:
+                                    <span class="px-2 py-1 text-xs rounded-full bg-gray-500/10 text-gray-600">@loan.Status</span>
+                                    break;
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,99 @@
+@model IEnumerable<Kutuphane.Models.MemberType>
+@{
+    ViewData["Title"] = "Üyelik Türleri";
+}
+
+<!-- Header -->
+<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
+    <div>
+        <h1 class="text-2xl font-bold text-text-primary">Üyelik Türleri</h1>
+        <p class="text-text-muted text-sm mt-1">Sistemdeki üyelik tanımları ve kuralları</p>
+    </div>
+    <a href="@Url.Action("Create")" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-accent hover:bg-accent-hover text-white font-medium rounded-xl transition-all shadow-lg shadow-accent/30">
+        <i class="fa-solid fa-plus"></i>
+        <span>Yeni Tür Ekle</span>
+    </a>
+</div>
+
+<!-- Alerts -->
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="mb-4 p-4 bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 rounded-xl flex items-center gap-3">
+        <i class="fa-solid fa-check-circle text-green-500"></i>
+        <p class="text-sm text-green-700 dark:text-green-300">@TempData["SuccessMessage"]</p>
+    </div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="mb-4 p-4 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-xl flex items-center gap-3">
+        <i class="fa-solid fa-exclamation-circle text-red-500"></i>
+        <p class="text-sm text-red-700 dark:text-red-300">@TempData["ErrorMessage"]</p>
+    </div>
+}
+
+<!-- Table -->
+<div class="bg-bg-primary rounded-xl border border-border overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-bg-secondary border-b border-border text-xs font-semibold text-text-muted uppercase tracking-wider">
+                    <th class="px-6 py-4">Üyelik Türü</th>
+                    <th class="px-6 py-4 text-center">Kitap Limiti</th>
+                    <th class="px-6 py-4 text-center">Süre (Gün)</th>
+                    <th class="px-6 py-4 text-right">Gecikme Cezası</th>
+                    <th class="px-6 py-4 text-center">Üye Sayısı</th>
+                    <th class="px-6 py-4 text-center">Durum</th>
+                    <th class="px-6 py-4 text-right">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-border">
+                @foreach (var item in Model)
+                {
+                    <tr class="hover:bg-bg-secondary/50 transition-colors">
+                        <td class="px-6 py-4">
+                            <div class="font-medium text-text-primary">@item.Name</div>
+                            @if (!string.IsNullOrEmpty(item.Description))
+                            {
+                                <div class="text-xs text-text-muted mt-0.5 max-w-xs truncate">@item.Description</div>
+                            }
+                        </td>
+                        <td class="px-6 py-4 text-center">
+                            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-50 text-blue-600 font-semibold text-sm">@item.MaxBookLimit</span>
+                        </td>
+                        <td class="px-6 py-4 text-center">
+                            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-purple-50 text-purple-600 font-semibold text-sm">@item.LoanPeriodDays</span>
+                        </td>
+                        <td class="px-6 py-4 text-right font-medium text-text-primary">
+                            @item.DailyFineAmount.ToString("C2")
+                        </td>
+                        <td class="px-6 py-4 text-center text-text-muted">
+                            @item.Members.Count
+                        </td>
+                        <td class="px-6 py-4 text-center">
+                            @if (item.IsActive)
+                            {
+                                <span class="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">Aktif</span>
+                            }
+                            else
+                            {
+                                <span class="px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700">Pasif</span>
+                            }
+                        </td>
+                        <td class="px-6 py-4 text-right">
+                            <div class="flex items-center justify-end gap-2">
+                                <a href="@Url.Action("Edit", new { id = item.Id })" class="p-2 text-text-muted hover:text-accent transition-colors" title="Düzenle">
+                                    <i class="fa-solid fa-edit"></i>
+                                </a>
+                                <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="inline" onsubmit="return confirm('Bu kaydı silmek istediğinize emin misiniz?');">
+                                    <button type="submit" class="p-2 text-text-muted hover:text-red-500 transition-colors" title="Sil">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

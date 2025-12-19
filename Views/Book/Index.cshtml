@@ -1,0 +1,371 @@
+@model Kutuphane.Models.ViewModels.PagedResult<Kutuphane.Models.ViewModels.BookListViewModel>
+@{
+    ViewData["Title"] = "Kitaplar";
+    var categories = ViewBag.Categories as List<SelectListItem> ?? new List<SelectListItem>();
+    var languages = ViewBag.Languages as List<SelectListItem> ?? new List<SelectListItem>();
+    var libraries = ViewBag.Libraries as List<SelectListItem> ?? new List<SelectListItem>();
+    var search = ViewBag.SearchParams as Kutuphane.Models.ViewModels.BookSearchParams ?? new Kutuphane.Models.ViewModels.BookSearchParams();
+}
+
+<!-- Page Header and Actions -->
+<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
+    <div>
+        <h1 class="text-2xl font-bold text-text-primary">Kitaplar</h1>
+        <p class="text-text-muted text-sm mt-1">Toplam @Model.TotalCount kitap</p>
+    </div>
+    <div class="flex items-center gap-3">
+        <!-- View Toggle -->
+        <div class="flex bg-bg-secondary p-1 rounded-lg border border-border">
+            <button onclick="switchView('table')" id="btnTable" class="px-3 py-1.5 rounded-md text-sm font-medium transition-colors hover:text-text-primary text-text-muted">
+                <i class="fa-solid fa-list mr-2"></i>Liste
+            </button>
+            <button onclick="switchView('grid')" id="btnGrid" class="px-3 py-1.5 rounded-md text-sm font-medium transition-colors hover:text-text-primary text-text-muted">
+                <i class="fa-solid fa-border-all mr-2"></i>Kart
+            </button>
+        </div>
+
+        <a href="@Url.Action("Create")" 
+           class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-accent hover:bg-accent-hover text-white font-medium rounded-xl transition-all active:scale-[0.98] shadow-lg shadow-accent/30">
+            <i class="fa-solid fa-plus"></i>
+            <span class="hidden sm:inline">Yeni Kitap</span>
+        </a>
+    </div>
+</div>
+
+<!-- Alerts -->
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="mb-4 p-4 bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 rounded-xl flex items-center gap-3">
+        <i class="fa-solid fa-check-circle text-green-500"></i>
+        <p class="text-sm text-green-700 dark:text-green-300">@TempData["SuccessMessage"]</p>
+    </div>
+}
+
+<!-- Search & Filters -->
+<div class="bg-bg-primary rounded-xl border border-border p-4 mb-6">
+    <form method="get" id="searchForm">
+        <!-- Ana Arama -->
+        <div class="flex flex-col lg:flex-row gap-4 mb-4">
+            <div class="flex-1 relative">
+                <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"></i>
+                <input type="text" name="searchTerm" value="@Model.SearchTerm" 
+                       placeholder="Kitap adı, yazar, ISBN ara..."
+                       class="w-full pl-10 pr-4 py-3 rounded-xl border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent text-sm" />
+            </div>
+            <button type="submit" class="px-6 py-3 bg-accent text-white font-medium rounded-xl hover:bg-accent-hover transition-colors flex items-center gap-2">
+                <i class="fa-solid fa-search"></i>
+                <span class="hidden sm:inline">Ara</span>
+            </button>
+            <button type="button" onclick="toggleFilters()" class="px-4 py-3 bg-bg-secondary text-text-secondary font-medium rounded-xl hover:bg-bg-tertiary border border-border transition-colors flex items-center gap-2">
+                <i class="fa-solid fa-filter"></i>
+                <span class="hidden sm:inline">Filtrele</span>
+            </button>
+        </div>
+
+        <!-- Gelişmiş Filtreler -->
+        <div id="advancedFilters" class="hidden border-t border-border pt-4 mt-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Kategori -->
+                <div>
+                    <label class="block text-xs font-medium text-text-muted mb-1">Kategori</label>
+                    <select name="categoryId" class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                        <option value="">Tümü</option>
+                        @foreach (var cat in categories)
+                        {
+                            <option value="@cat.Value" selected="@(search.CategoryId?.ToString() == cat.Value)">@cat.Text</option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Dil -->
+                <div>
+                    <label class="block text-xs font-medium text-text-muted mb-1">Dil</label>
+                    <select name="languageId" class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                        <option value="">Tümü</option>
+                        @foreach (var lang in languages)
+                        {
+                            <option value="@lang.Value" selected="@(search.LanguageId?.ToString() == lang.Value)">@lang.Text</option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Kütüphane -->
+                <div>
+                    <label class="block text-xs font-medium text-text-muted mb-1">Kütüphane</label>
+                    <select name="libraryId" class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                        <option value="">Tümü</option>
+                        @foreach (var lib in libraries)
+                        {
+                            <option value="@lib.Value" selected="@(search.LibraryId?.ToString() == lib.Value)">@lib.Text</option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Sayfa Boyutu -->
+                <div>
+                    <label class="block text-xs font-medium text-text-muted mb-1">Göster</label>
+                    <select name="pageSize" class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                        <option value="20" selected="@(Model.PageSize == 20)">20 kayıt</option>
+                        <option value="50" selected="@(Model.PageSize == 50)">50 kayıt</option>
+                        <option value="100" selected="@(Model.PageSize == 100)">100 kayıt</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex justify-end mt-4">
+                <a href="@Url.Action("Index")" class="px-4 py-2 text-sm text-text-muted hover:text-text-primary transition-colors">
+                    <i class="fa-solid fa-times mr-1"></i>Filtreleri Temizle
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Warning if no books -->
+@if (!Model.Items.Any())
+{
+    <div class="bg-bg-primary rounded-xl border border-border p-12 text-center">
+        <i class="fa-solid fa-book-open text-5xl text-text-muted mb-4"></i>
+        <h3 class="text-lg font-semibold text-text-primary mb-2">Kitap bulunamadı</h3>
+        <p class="text-text-muted mb-4">Arama kriterlerinize uygun kitap bulunamadı.</p>
+        <a href="@Url.Action("Create")" class="inline-flex items-center gap-2 px-4 py-2 bg-accent text-white rounded-lg hover:bg-accent-hover transition-colors">
+            <i class="fa-solid fa-plus"></i>Yeni Kitap Ekle
+        </a>
+    </div>
+}
+else
+{
+    <!-- TABLE VIEW -->
+    <div id="tableView" class="bg-bg-primary rounded-xl border border-border overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-bg-secondary border-b border-border text-xs font-semibold text-text-muted uppercase tracking-wider">
+                        <th class="px-6 py-4 w-16">#</th>
+                        <th class="px-6 py-4">Kitap</th>
+                        <th class="px-6 py-4">Yazar / Kategori</th>
+                        <th class="px-6 py-4">Baskı / Yıl</th>
+                        <th class="px-6 py-4 text-center">Durum</th>
+                        <th class="px-6 py-4 text-right">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-border">
+                    @foreach (var book in Model.Items)
+                    {
+                        <tr class="hover:bg-bg-secondary/50 transition-colors group">
+                            <td class="px-6 py-4 align-middle">
+                                @if (!string.IsNullOrEmpty(book.CoverImageUrl))
+                                {
+                                    <img src="@book.CoverImageUrl" alt="@book.Title" class="w-10 h-14 object-cover rounded shadow-sm" />
+                                }
+                                else
+                                {
+                                    <div class="w-10 h-14 bg-bg-tertiary rounded flex items-center justify-center text-text-muted shadow-sm">
+                                        <i class="fa-solid fa-book"></i>
+                                    </div>
+                                }
+                            </td>
+                            <td class="px-6 py-4 align-middle">
+                                <a href="@Url.Action("Details", new { id = book.Id })" class="block">
+                                    <h3 class="font-medium text-text-primary group-hover:text-accent transition-colors">@book.Title</h3>
+                                    @if (!string.IsNullOrEmpty(book.Subtitle))
+                                    {
+                                        <p class="text-xs text-text-muted mt-0.5 max-w-md truncate">@book.Subtitle</p>
+                                    }
+                                </a>
+                            </td>
+                            <td class="px-6 py-4 align-middle">
+                                <div class="flex flex-col gap-1">
+                                    <span class="text-sm text-text-primary font-medium">@book.PrimaryAuthor</span>
+                                    @if (!string.IsNullOrEmpty(book.PrimaryCategory))
+                                    {
+                                        <span class="text-xs text-text-muted inline-flex items-center gap-1">
+                                            <i class="fa-solid fa-folder-tree text-[10px]"></i> @book.PrimaryCategory
+                                        </span>
+                                    }
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 align-middle">
+                                <div class="text-sm text-text-secondary">
+                                    <span class="font-medium">@book.EditionCount</span> baskı
+                                </div>
+                                @if (book.FirstPublishedYear.HasValue)
+                                {
+                                    <div class="text-xs text-text-muted mt-0.5">İlk: @book.FirstPublishedYear</div>
+                                }
+                            </td>
+                            <td class="px-6 py-4 align-middle text-center">
+                                @if (book.AvailableCopies > 0)
+                                {
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-green-500/10 text-green-600 dark:text-green-400">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                                        @book.AvailableCopies adet
+                                    </span>
+                                }
+                                else if (book.TotalCopies > 0)
+                                {
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                        Tükendi
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-red-500/10 text-red-600 dark:text-red-400">
+                                        Kopya Yok
+                                    </span>
+                                }
+                            </td>
+                            <td class="px-6 py-4 align-middle text-right">
+                                <div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <a href="@Url.Action("Edit", new { id = book.Id })" class="p-2 text-text-muted hover:text-accent transition-colors" title="Düzenle">
+                                        <i class="fa-solid fa-edit"></i>
+                                    </a>
+                                    <a href="@Url.Action("Details", new { id = book.Id })" class="p-2 text-text-muted hover:text-accent transition-colors" title="Detay">
+                                        <i class="fa-solid fa-chevron-right"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- GRID VIEW -->
+    <div id="gridView" class="hidden grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
+        @foreach (var book in Model.Items)
+        {
+            <div class="bg-bg-primary rounded-xl border border-border overflow-hidden hover:shadow-lg hover:border-accent/30 transition-all group">
+                <a href="@Url.Action("Details", new { id = book.Id })" class="block">
+                    <!-- Cover -->
+                    <div class="relative aspect-[3/4] bg-gradient-to-br from-slate-700 to-slate-900 overflow-hidden">
+                        @if (!string.IsNullOrEmpty(book.CoverImageUrl))
+                        {
+                            <img src="@book.CoverImageUrl" alt="@book.Title" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                        }
+                        else
+                        {
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <i class="fa-solid fa-book text-6xl text-slate-500"></i>
+                            </div>
+                        }
+                        
+                        <!-- Badges -->
+                        <div class="absolute top-2 right-2 flex flex-col gap-1">
+                            @if (book.EditionCount > 1)
+                            {
+                                <span class="px-2 py-0.5 bg-black/60 backdrop-blur-sm text-white text-xs rounded-full">@book.EditionCount baskı</span>
+                            }
+                            @if (book.AvailableCopies > 0)
+                            {
+                                <span class="px-2 py-0.5 bg-green-500 text-white text-xs rounded-full">@book.AvailableCopies adet</span>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Info -->
+                    <div class="p-4">
+                        <h3 class="font-semibold text-text-primary line-clamp-2 group-hover:text-accent transition-colors h-12">@book.Title</h3>
+                        <p class="text-sm text-text-secondary mt-2 line-clamp-1">
+                            <i class="fa-solid fa-pen-fancy mr-1 text-text-muted text-xs"></i>@book.PrimaryAuthor
+                        </p>
+                        <div class="flex items-center justify-between mt-3 pt-3 border-t border-border">
+                            @if (!string.IsNullOrEmpty(book.PrimaryCategory))
+                            {
+                                <span class="text-xs text-text-muted truncate max-w-[60%]"><i class="fa-solid fa-tag mr-1"></i>@book.PrimaryCategory</span>
+                            }
+                            @if (book.FirstPublishedYear.HasValue)
+                            {
+                                <span class="text-xs text-text-muted">@book.FirstPublishedYear</span>
+                            }
+                        </div>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+
+    <!-- Pagination -->
+    @if (Model.TotalPages > 1)
+    {
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mt-6">
+            <p class="text-sm text-text-muted">
+                @((Model.Page - 1) * Model.PageSize + 1) - @Math.Min(Model.Page * Model.PageSize, Model.TotalCount) / @Model.TotalCount kitap
+            </p>
+            <nav class="flex items-center gap-1">
+                @if (Model.HasPreviousPage)
+                {
+                    <a href="@Url.Action("Index", new { page = Model.Page - 1, searchTerm = Model.SearchTerm, pageSize = Model.PageSize, categoryId = search.CategoryId, languageId = search.LanguageId, libraryId = search.LibraryId })" 
+                       class="px-3 py-2 rounded-lg border border-border hover:bg-bg-secondary transition-colors">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </a>
+                }
+                @foreach (var pageNum in Model.PageNumbers)
+                {
+                    <a href="@Url.Action("Index", new { page = pageNum, searchTerm = Model.SearchTerm, pageSize = Model.PageSize, categoryId = search.CategoryId, languageId = search.LanguageId, libraryId = search.LibraryId })" 
+                       class="px-3 py-2 rounded-lg border @(pageNum == Model.Page ? "bg-accent text-white border-accent" : "border-border hover:bg-bg-secondary") transition-colors">
+                        @pageNum
+                    </a>
+                }
+                @if (Model.HasNextPage)
+                {
+                    <a href="@Url.Action("Index", new { page = Model.Page + 1, searchTerm = Model.SearchTerm, pageSize = Model.PageSize, categoryId = search.CategoryId, languageId = search.LanguageId, libraryId = search.LibraryId })" 
+                       class="px-3 py-2 rounded-lg border border-border hover:bg-bg-secondary transition-colors">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </a>
+                }
+            </nav>
+        </div>
+    }
+}
+
+@section Scripts {
+    <script>
+        function toggleFilters() {
+            const filters = document.getElementById('advancedFilters');
+            filters.classList.toggle('hidden');
+        }
+
+        function switchView(view) {
+            const tableView = document.getElementById('tableView');
+            const gridView = document.getElementById('gridView');
+            const btnTable = document.getElementById('btnTable');
+            const btnGrid = document.getElementById('btnGrid');
+
+            if (view === 'table') {
+                tableView.classList.remove('hidden');
+                gridView.classList.add('hidden');
+                
+                // Style updates
+                btnTable.classList.add('bg-white', 'dark:bg-bg-tertiary', 'shadow-sm', 'text-text-primary');
+                btnTable.classList.remove('text-text-muted');
+                btnGrid.classList.remove('bg-white', 'dark:bg-bg-tertiary', 'shadow-sm', 'text-text-primary');
+                btnGrid.classList.add('text-text-muted');
+            } else {
+                tableView.classList.add('hidden');
+                gridView.classList.remove('hidden');
+                
+                // Style updates
+                btnGrid.classList.add('bg-white', 'dark:bg-bg-tertiary', 'shadow-sm', 'text-text-primary');
+                btnGrid.classList.remove('text-text-muted');
+                btnTable.classList.remove('bg-white', 'dark:bg-bg-tertiary', 'shadow-sm', 'text-text-primary');
+                btnTable.classList.add('text-text-muted');
+            }
+            
+            localStorage.setItem('bookViewPreference', view);
+        }
+
+        // Initialize view from local storage or default to table
+        const savedView = localStorage.getItem('bookViewPreference') || 'table';
+        switchView(savedView);
+
+        // URL'de filtre varsa paneli aç
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('categoryId') || urlParams.get('languageId') || urlParams.get('libraryId') || 
+            urlParams.get('onlyWithCopies') || urlParams.get('onlyAvailable')) {
+            document.getElementById('advancedFilters').classList.remove('hidden');
+        }
+    </script>
+}

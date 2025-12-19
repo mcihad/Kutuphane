@@ -1,0 +1,240 @@
+@model Kutuphane.Models.ViewModels.LibraryDetailViewModel
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<!-- Page Header -->
+<div class="mb-8">
+    <nav class="flex items-center gap-2 text-sm mb-4">
+        <a href="@Url.Action("Index")" class="text-text-muted hover:text-accent transition-colors">
+            <i class="fa-solid fa-building-columns"></i> Kütüphaneler
+        </a>
+        <i class="fa-solid fa-chevron-right text-xs text-text-muted"></i>
+        <span class="text-text-primary">@Model.Code</span>
+    </nav>
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+                <i class="fa-solid fa-building-columns text-white text-2xl"></i>
+            </div>
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold text-text-primary">@Model.Name</h1>
+                <div class="flex items-center gap-3 mt-1">
+                    <span class="text-text-muted">@Model.Code</span>
+                    <span class="px-2.5 py-0.5 text-xs font-medium rounded-full @(Model.IsActive ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400" : "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400")">
+                        @(Model.IsActive ? "Aktif" : "Pasif")
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div class="flex items-center gap-3">
+            <a href="@Url.Action("Edit", new { id = Model.Id })" 
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium
+                      text-text-secondary hover:text-text-primary
+                      bg-bg-secondary hover:bg-bg-tertiary
+                      border border-border transition-all">
+                <i class="fa-solid fa-pen"></i>
+                <span>Düzenle</span>
+            </a>
+            <a href="@Url.Action("Delete", new { id = Model.Id })" 
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium
+                      text-red-600 hover:text-white
+                      bg-red-50 hover:bg-red-600 dark:bg-red-900/20 dark:hover:bg-red-600
+                      border border-red-200 dark:border-red-800 hover:border-red-600
+                      transition-all">
+                <i class="fa-solid fa-trash"></i>
+                <span>Sil</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="grid grid-cols-2 lg:grid-cols-6 gap-4 mb-8">
+    <div class="p-4 bg-bg-primary rounded-xl border border-border">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                <i class="fa-solid fa-book text-blue-600 dark:text-blue-400"></i>
+            </div>
+            <div>
+                <p class="text-xl font-bold text-text-primary">@Model.Stats.TotalBooks.ToString("N0")</p>
+                <p class="text-xs text-text-muted">Toplam Kitap</p>
+            </div>
+        </div>
+    </div>
+    <div class="p-4 bg-bg-primary rounded-xl border border-border">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
+                <i class="fa-solid fa-book-open text-green-600 dark:text-green-400"></i>
+            </div>
+            <div>
+                <p class="text-xl font-bold text-text-primary">@Model.Stats.AvailableBooks.ToString("N0")</p>
+                <p class="text-xs text-text-muted">Mevcut</p>
+            </div>
+        </div>
+    </div>
+    <div class="p-4 bg-bg-primary rounded-xl border border-border">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
+                <i class="fa-solid fa-hand-holding text-amber-600 dark:text-amber-400"></i>
+            </div>
+            <div>
+                <p class="text-xl font-bold text-text-primary">@Model.Stats.BorrowedBooks.ToString("N0")</p>
+                <p class="text-xs text-text-muted">Ödünç</p>
+            </div>
+        </div>
+    </div>
+    <div class="p-4 bg-bg-primary rounded-xl border border-border">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
+                <i class="fa-solid fa-users text-purple-600 dark:text-purple-400"></i>
+            </div>
+            <div>
+                <p class="text-xl font-bold text-text-primary">@Model.Stats.TotalMembers.ToString("N0")</p>
+                <p class="text-xs text-text-muted">Üye</p>
+            </div>
+        </div>
+    </div>
+    <div class="p-4 bg-bg-primary rounded-xl border border-border">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-cyan-100 dark:bg-cyan-900/30 flex items-center justify-center">
+                <i class="fa-solid fa-clock text-cyan-600 dark:text-cyan-400"></i>
+            </div>
+            <div>
+                <p class="text-xl font-bold text-text-primary">@Model.Stats.ActiveLoans</p>
+                <p class="text-xs text-text-muted">Aktif İşlem</p>
+            </div>
+        </div>
+    </div>
+    <div class="p-4 bg-bg-primary rounded-xl border border-border">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
+                <i class="fa-solid fa-exclamation-triangle text-red-600 dark:text-red-400"></i>
+            </div>
+            <div>
+                <p class="text-xl font-bold text-text-primary">@Model.Stats.OverdueLoans</p>
+                <p class="text-xs text-text-muted">Geciken</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Sol Kolon - Detaylar -->
+    <div class="lg:col-span-2 space-y-6">
+        <!-- Kütüphane Bilgileri -->
+        <div class="bg-bg-primary rounded-2xl border border-border shadow-sm overflow-hidden">
+            <div class="px-6 py-4 border-b border-border bg-bg-secondary/50">
+                <h2 class="font-semibold text-text-primary flex items-center gap-2">
+                    <i class="fa-solid fa-info-circle text-accent"></i>
+                    Kütüphane Bilgileri
+                </h2>
+            </div>
+            <div class="p-6">
+                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    @if (!string.IsNullOrEmpty(Model.Description))
+                    {
+                        <div class="sm:col-span-2">
+                            <dt class="text-sm font-medium text-text-muted mb-1">Açıklama</dt>
+                            <dd class="text-text-primary">@Model.Description</dd>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.Address))
+                    {
+                        <div class="sm:col-span-2">
+                            <dt class="text-sm font-medium text-text-muted mb-1">
+                                <i class="fa-solid fa-location-dot mr-1"></i>Adres
+                            </dt>
+                            <dd class="text-text-primary">@Model.Address</dd>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.Phone))
+                    {
+                        <div>
+                            <dt class="text-sm font-medium text-text-muted mb-1">
+                                <i class="fa-solid fa-phone mr-1"></i>Telefon
+                            </dt>
+                            <dd class="text-text-primary">@Model.Phone</dd>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.Email))
+                    {
+                        <div>
+                            <dt class="text-sm font-medium text-text-muted mb-1">
+                                <i class="fa-solid fa-envelope mr-1"></i>E-posta
+                            </dt>
+                            <dd class="text-text-primary">
+                                <a href="mailto:@Model.Email" class="text-accent hover:underline">@Model.Email</a>
+                            </dd>
+                        </div>
+                    }
+                    <div>
+                        <dt class="text-sm font-medium text-text-muted mb-1">
+                            <i class="fa-solid fa-calendar-plus mr-1"></i>Oluşturulma
+                        </dt>
+                        <dd class="text-text-primary">@Model.CreatedAt.ToString("dd MMMM yyyy, HH:mm")</dd>
+                    </div>
+                    @if (Model.UpdatedAt.HasValue)
+                    {
+                        <div>
+                            <dt class="text-sm font-medium text-text-muted mb-1">
+                                <i class="fa-solid fa-calendar-check mr-1"></i>Son Güncelleme
+                            </dt>
+                            <dd class="text-text-primary">@Model.UpdatedAt.Value.ToString("dd MMMM yyyy, HH:mm")</dd>
+                        </div>
+                    }
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sağ Kolon - Yetkili Kullanıcılar -->
+    <div class="space-y-6">
+        <div class="bg-bg-primary rounded-2xl border border-border shadow-sm overflow-hidden">
+            <div class="px-6 py-4 border-b border-border bg-bg-secondary/50">
+                <h2 class="font-semibold text-text-primary flex items-center gap-2">
+                    <i class="fa-solid fa-users text-accent"></i>
+                    Yetkili Kullanıcılar
+                    <span class="ml-auto text-sm font-normal text-text-muted">@Model.Users.Count kişi</span>
+                </h2>
+            </div>
+            <div class="divide-y divide-border">
+                @if (Model.Users.Any())
+                {
+                    @foreach (var user in Model.Users.OrderByDescending(u => u.IsPrimary))
+                    {
+                        <div class="p-4 flex items-center gap-4 hover:bg-bg-secondary/50 transition-colors">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center flex-shrink-0">
+                                <span class="text-white font-semibold text-sm">
+                                    @(user.FullName.Length >= 2 ? user.FullName.Substring(0, 1) : "?")
+                                </span>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <p class="font-medium text-text-primary truncate">@user.FullName</p>
+                                    @if (user.IsPrimary)
+                                    {
+                                        <span class="px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">
+                                            Ana Yetkili
+                                        </span>
+                                    }
+                                </div>
+                                <p class="text-sm text-text-muted truncate">@(user.Title ?? user.Email)</p>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="p-8 text-center">
+                        <i class="fa-solid fa-user-slash text-text-muted text-3xl mb-3"></i>
+                        <p class="text-text-muted">Henüz yetkili atanmamış</p>
+                        <a href="@Url.Action("Edit", new { id = Model.Id })" class="text-accent hover:underline text-sm mt-2 inline-block">
+                            Yetkili ekle
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

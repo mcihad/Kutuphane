@@ -1,0 +1,82 @@
+@model Kutuphane.Models.MemberType
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Yeni Üyelik Türü" : "Üyelik Türünü Düzenle";
+    var isEdit = Model.Id != 0;
+}
+
+<div class="max-w-2xl mx-auto py-8 px-4">
+    <!-- Header -->
+    <div class="mb-8">
+        <nav class="flex items-center gap-2 text-sm text-text-muted mb-2">
+            <a href="@Url.Action("Index")" class="hover:text-accent transition-colors">
+                <i class="fa-solid fa-users-gear mr-1"></i>Üyelik Türleri
+            </a>
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+            <span class="text-text-primary">@(isEdit ? "Düzenle" : "Yeni")</span>
+        </nav>
+        <h1 class="text-3xl font-bold text-text-primary">
+            @(isEdit ? "Üyelik Türünü Düzenle" : "Yeni Üyelik Türü")
+        </h1>
+    </div>
+
+    <form asp-action="@(isEdit ? "Edit" : "Create")" method="post" class="bg-bg-primary rounded-2xl border border-border p-6 shadow-sm">
+        @Html.AntiForgeryToken()
+        @if (isEdit) { <input type="hidden" asp-for="Id" /> }
+
+        <div class="space-y-6">
+            <!-- Temel Bilgiler -->
+            <div>
+                <label class="block text-sm font-medium text-text-primary mb-2">Tür Adı <span class="text-red-500">*</span></label>
+                <input asp-for="Name" required placeholder="Örn: Lisans Öğrencisi"
+                       class="w-full px-4 py-2.5 rounded-xl border border-border bg-bg-secondary text-text-primary focus:ring-2 focus:ring-accent focus:border-transparent" />
+                <span asp-validation-for="Name" class="text-xs text-red-500 mt-1"></span>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-text-primary mb-2">Açıklama</label>
+                <textarea asp-for="Description" rows="3" placeholder="Kısa açıklama..."
+                          class="w-full px-4 py-2.5 rounded-xl border border-border bg-bg-secondary text-text-primary focus:ring-2 focus:ring-accent focus:border-transparent resize-none"></textarea>
+            </div>
+
+            <!-- Kurallar -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-text-primary mb-2">Kitap Limiti</label>
+                    <input asp-for="MaxBookLimit" type="number" min="0" 
+                           class="w-full px-4 py-2.5 rounded-xl border border-border bg-bg-secondary text-text-primary focus:ring-2 focus:ring-accent focus:border-transparent" />
+                    <p class="text-xs text-text-muted mt-1">Aynı anda alabileceği</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-text-primary mb-2">Süre (Gün)</label>
+                    <input asp-for="LoanPeriodDays" type="number" min="1"
+                           class="w-full px-4 py-2.5 rounded-xl border border-border bg-bg-secondary text-text-primary focus:ring-2 focus:ring-accent focus:border-transparent" />
+                    <p class="text-xs text-text-muted mt-1">Ödünç süresi</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-text-primary mb-2">Gecikme Cezası (TL)</label>
+                    <input asp-for="DailyFineAmount" type="number" step="0.01" min="0"
+                           class="w-full px-4 py-2.5 rounded-xl border border-border bg-bg-secondary text-text-primary focus:ring-2 focus:ring-accent focus:border-transparent" />
+                    <p class="text-xs text-text-muted mt-1">Günlük ceza</p>
+                </div>
+            </div>
+
+            <!-- Durum -->
+            <div>
+                <label class="inline-flex items-center gap-3 cursor-pointer">
+                    <input asp-for="IsActive" type="checkbox" class="w-5 h-5 rounded border-border text-accent focus:ring-accent bg-bg-secondary" />
+                    <span class="text-text-primary font-medium">Bu üyelik türü aktif</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex items-center justify-end gap-3 mt-8 pt-6 border-t border-border">
+            <a href="@Url.Action("Index")" class="px-5 py-2.5 rounded-xl font-medium text-text-muted hover:text-text-primary bg-bg-secondary hover:bg-bg-tertiary border border-border transition-all">
+                İptal
+            </a>
+            <button type="submit" class="px-6 py-2.5 rounded-xl font-semibold text-white bg-accent hover:bg-accent-hover transition-all shadow-lg shadow-accent/25">
+                <i class="fa-solid fa-save mr-2"></i>Kaydet
+            </button>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,211 @@
+@model Kutuphane.Models.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Giriş";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Kütüphane Otomasyonu - Giriş" />
+    <title>Giriş - Kütüphane Otomasyonu</title>
+    
+    <!-- Compiled CSS -->
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+    
+    <!-- Prevent FOUC for dark mode -->
+    <script>
+        (function() {
+            const theme = localStorage.getItem('kutuphane-theme');
+            if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-100 via-blue-50 to-slate-200 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 flex items-center justify-center p-4">
+    <!-- Background Pattern -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute -top-40 -right-40 w-80 h-80 bg-blue-400/20 dark:bg-blue-600/10 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-purple-400/20 dark:bg-purple-600/10 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- Login Card -->
+    <div class="relative w-full max-w-md">
+        <!-- Theme Toggle -->
+        <div class="absolute -top-12 right-0">
+            <button id="theme-toggle" 
+                    class="p-2.5 rounded-xl bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm
+                           text-slate-600 dark:text-slate-300 
+                           hover:bg-white dark:hover:bg-slate-800 
+                           border border-slate-200 dark:border-slate-700
+                           transition-all shadow-sm">
+                <i id="theme-icon-sun" class="fa-solid fa-sun text-lg hidden"></i>
+                <i id="theme-icon-moon" class="fa-solid fa-moon text-lg"></i>
+            </button>
+        </div>
+
+        <!-- Card -->
+        <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl shadow-slate-200/50 dark:shadow-slate-900/50 overflow-hidden border border-slate-100 dark:border-slate-700">
+            <!-- Header -->
+            <div class="px-8 pt-10 pb-6 text-center bg-gradient-to-br from-blue-600 to-blue-700 dark:from-blue-700 dark:to-blue-800">
+                <!-- Logo -->
+                <div class="w-20 h-20 mx-auto mb-4 bg-white rounded-2xl shadow-lg flex items-center justify-center p-2">
+                    <img src="~/images/logo.png" alt="Logo" class="w-full h-full object-contain" 
+                         onerror="this.style.display='none'; this.parentElement.innerHTML='<i class=\'fa-solid fa-book-open text-blue-600 text-3xl\'></i>';" />
+                </div>
+                <h1 class="text-xl font-bold text-white mb-1">Kütüphane Otomasyonu</h1>
+                <p class="text-blue-100 text-sm">Cumhuriyet Üniversitesi</p>
+                <p class="text-blue-200 text-xs mt-1">Kütüphane ve Dokümantasyon Daire Başkanlığı</p>
+            </div>
+
+            <!-- Form -->
+            <div class="px-8 py-8">
+                <h2 class="text-xl font-semibold text-slate-800 dark:text-white text-center mb-6">Sisteme Giriş</h2>
+
+                <!-- Error Messages -->
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="mb-6 p-4 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-xl">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-circle-exclamation text-red-500 dark:text-red-400"></i>
+                            <div class="text-sm text-red-700 dark:text-red-300">
+                                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                                {
+                                    <p>@error.ErrorMessage</p>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <form asp-action="Login" method="post" class="space-y-5">
+                    <input type="hidden" asp-for="ReturnUrl" />
+                    @Html.AntiForgeryToken()
+
+                    <!-- Username -->
+                    <div>
+                        <label asp-for="UserName" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                            <i class="fa-solid fa-user mr-2 text-slate-400"></i>Kullanıcı Adı
+                        </label>
+                        <input asp-for="UserName" 
+                               class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 
+                                      bg-slate-50 dark:bg-slate-700 
+                                      text-slate-900 dark:text-white 
+                                      placeholder-slate-400 dark:placeholder-slate-500
+                                      focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
+                                      transition-all"
+                               placeholder="Kullanıcı adınızı girin"
+                               autocomplete="username"
+                               autofocus />
+                        <span asp-validation-for="UserName" class="text-sm text-red-500 mt-1"></span>
+                    </div>
+
+                    <!-- Password -->
+                    <div>
+                        <label asp-for="Password" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                            <i class="fa-solid fa-lock mr-2 text-slate-400"></i>Şifre
+                        </label>
+                        <div class="relative">
+                            <input asp-for="Password" 
+                                   type="password"
+                                   id="password-input"
+                                   class="w-full px-4 py-3 pr-12 rounded-xl border border-slate-200 dark:border-slate-600 
+                                          bg-slate-50 dark:bg-slate-700 
+                                          text-slate-900 dark:text-white 
+                                          placeholder-slate-400 dark:placeholder-slate-500
+                                          focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
+                                          transition-all"
+                                   placeholder="Şifrenizi girin"
+                                   autocomplete="current-password" />
+                            <button type="button" 
+                                    id="toggle-password"
+                                    class="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors">
+                                <i id="eye-icon" class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                        <span asp-validation-for="Password" class="text-sm text-red-500 mt-1"></span>
+                    </div>
+
+                    <!-- Remember Me -->
+                    <div class="flex items-center justify-between">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input asp-for="RememberMe" 
+                                   type="checkbox"
+                                   class="w-4 h-4 rounded border-slate-300 dark:border-slate-600 
+                                          text-blue-600 focus:ring-blue-500 focus:ring-offset-0
+                                          bg-slate-50 dark:bg-slate-700" />
+                            <span class="text-sm text-slate-600 dark:text-slate-400">Beni hatırla</span>
+                        </label>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" 
+                            class="w-full py-3.5 px-4 rounded-xl font-semibold text-white
+                                   bg-gradient-to-r from-blue-600 to-blue-700 
+                                   hover:from-blue-700 hover:to-blue-800
+                                   focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-slate-800
+                                   transform active:scale-[0.98] transition-all
+                                   shadow-lg shadow-blue-500/30 hover:shadow-blue-500/40">
+                        <i class="fa-solid fa-right-to-bracket mr-2"></i>
+                        Giriş Yap
+                    </button>
+                </form>
+            </div>
+
+            <!-- Footer -->
+            <div class="px-8 py-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-700 text-center">
+                <p class="text-xs text-slate-500 dark:text-slate-400">
+                    &copy; @DateTime.Now.Year Cumhuriyet Üniversitesi - Kütüphane Otomasyonu
+                </p>
+            </div>
+        </div>
+
+        <!-- Help Text -->
+        <p class="text-center text-sm text-slate-500 dark:text-slate-400 mt-6">
+            Yardım için: <a href="mailto:kutuphane@cumhuriyet.edu.tr" class="text-blue-600 dark:text-blue-400 hover:underline">kutuphane&#64;cumhuriyet.edu.tr</a>
+        </p>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('theme-toggle');
+        const sunIcon = document.getElementById('theme-icon-sun');
+        const moonIcon = document.getElementById('theme-icon-moon');
+
+        function updateThemeIcons() {
+            const isDark = document.documentElement.classList.contains('dark');
+            if (isDark) {
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+            } else {
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+            }
+        }
+
+        updateThemeIcons();
+
+        themeToggle.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('kutuphane-theme', isDark ? 'dark' : 'light');
+            updateThemeIcons();
+        });
+
+        // Password Toggle
+        const togglePassword = document.getElementById('toggle-password');
+        const passwordInput = document.getElementById('password-input');
+        const eyeIcon = document.getElementById('eye-icon');
+
+        togglePassword.addEventListener('click', () => {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            eyeIcon.classList.toggle('fa-eye');
+            eyeIcon.classList.toggle('fa-eye-slash');
+        });
+    </script>
+</body>
+</html>
