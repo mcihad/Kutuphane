@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Kutuphane.Data;
 using Kutuphane.Models;
 using Kutuphane.Models.ViewModels;
+using Kutuphane.Services;
 
 namespace Kutuphane.Controllers;
 
@@ -11,10 +12,12 @@ namespace Kutuphane.Controllers;
 public class MemberTypeController : Controller
 {
     private readonly ApplicationDbContext _context;
+    private readonly IActivityLogService _activityLog;
 
-    public MemberTypeController(ApplicationDbContext context)
+    public MemberTypeController(ApplicationDbContext context, IActivityLogService activityLog)
     {
         _context = context;
+        _activityLog = activityLog;
     }
 
     public async Task<IActionResult> Index()
@@ -46,7 +49,8 @@ public class MemberTypeController : Controller
         _context.MemberTypes.Add(model);
         await _context.SaveChangesAsync();
         
-        TempData["SuccessMessage"] = "Üyelik türü eklendi.";
+        await _activityLog.LogAsync("MemberType", model.Id, model.Name, ActivityType.Create, "Yeni üzelik türü eklendi");
+        TempData["SuccessMessage"] = "Üzelik türü eklendi.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -81,7 +85,8 @@ public class MemberTypeController : Controller
         type.IsActive = model.IsActive;
 
         await _context.SaveChangesAsync();
-        TempData["SuccessMessage"] = "Üyelik türü güncellendi.";
+        await _activityLog.LogAsync("MemberType", type.Id, type.Name, ActivityType.Update, "Üzelik türü güncellendi");
+        TempData["SuccessMessage"] = "Üzelik türü güncellendi.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -98,9 +103,12 @@ public class MemberTypeController : Controller
             return RedirectToAction(nameof(Index));
         }
 
+        var typeName = type.Name;
+        var typeId = type.Id;
         _context.MemberTypes.Remove(type);
         await _context.SaveChangesAsync();
-        TempData["SuccessMessage"] = "Üyelik türü silindi.";
+        await _activityLog.LogAsync("MemberType", typeId, typeName, ActivityType.Delete, "Üzelik türü silindi");
+        TempData["SuccessMessage"] = "Üzelik türü silindi.";
         return RedirectToAction(nameof(Index));
     }
 }

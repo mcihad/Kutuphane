@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Kutuphane.Data;
 using Kutuphane.Models;
 using Kutuphane.Models.ViewModels;
+using Kutuphane.Services;
 
 namespace Kutuphane.Controllers;
 
@@ -16,11 +17,13 @@ public class CategoryController : Controller
 {
     private readonly ApplicationDbContext _context;
     private readonly ILogger<CategoryController> _logger;
+    private readonly IActivityLogService _activityLog;
 
-    public CategoryController(ApplicationDbContext context, ILogger<CategoryController> logger)
+    public CategoryController(ApplicationDbContext context, ILogger<CategoryController> logger, IActivityLogService activityLog)
     {
         _context = context;
         _logger = logger;
+        _activityLog = activityLog;
     }
 
     /// <summary>
@@ -126,6 +129,8 @@ public class CategoryController : Controller
         _context.Categories.Add(model);
         await _context.SaveChangesAsync();
 
+        await _activityLog.LogAsync("Category", model.Id, model.Name, ActivityType.Create, "Yeni kategori eklendi");
+
         TempData["SuccessMessage"] = $"'{model.Name}' kategorisi eklendi.";
         return RedirectToAction(nameof(Index));
     }
@@ -193,6 +198,8 @@ public class CategoryController : Controller
         // Alt kategorilerin level'larını güncelle
         await UpdateChildLevels(category.Id, category.Level);
 
+        await _activityLog.LogAsync("Category", category.Id, category.Name, ActivityType.Update, "Kategori güncellendi");
+
         TempData["SuccessMessage"] = $"'{category.Name}' kategorisi güncellendi.";
         return RedirectToAction(nameof(Index));
     }
@@ -224,10 +231,14 @@ public class CategoryController : Controller
             return RedirectToAction(nameof(Index));
         }
 
+        var categoryName = category.Name;
+        var categoryId = category.Id;
         _context.Categories.Remove(category);
         await _context.SaveChangesAsync();
 
-        TempData["SuccessMessage"] = $"'{category.Name}' kategorisi silindi.";
+        await _activityLog.LogAsync("Category", categoryId, categoryName, ActivityType.Delete, "Kategori silindi");
+
+        TempData["SuccessMessage"] = $"'{categoryName}' kategorisi silindi.";
         return RedirectToAction(nameof(Index));
     }
 

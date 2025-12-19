@@ -190,6 +190,20 @@
                 </li>
                 }
 
+                @if (User.IsInRole("SuperAdmin") || User.IsInRole("Admin") || User.IsInRole("Kutuphane"))
+                {
+                <li>
+                    <a href="/User" 
+                       data-menu-item="kullanıcılar users personel"
+                       class="flex items-center gap-3 px-4 py-3 rounded-xl
+                              text-text-sidebar hover:bg-bg-sidebar-hover
+                              transition-colors group">
+                        <i class="fa-solid fa-users-cog text-text-sidebar-muted group-hover:text-accent transition-colors w-5"></i>
+                        <span>Kullanıcılar</span>
+                    </a>
+                </li>
+                }
+
                 <!-- Ayarlar -->
                 <li>
                     <button data-menu-toggle="submenu-ayarlar"
@@ -206,7 +220,8 @@
                     <ul id="submenu-ayarlar" data-submenu class="hidden mt-1 ml-4 pl-4 border-l border-slate-600 space-y-1">
                         <li><a href="/Ayarlar" data-menu-item="genel ayarlar general" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-sidebar-muted hover:text-white hover:bg-bg-sidebar-hover transition-colors text-sm"><i class="fa-solid fa-sliders-h w-4 text-xs"></i><span>Genel Ayarlar</span></a></li>
                         <li><a href="/Ayarlar/Kutuphane" data-menu-item="kütüphane bilgileri library info" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-sidebar-muted hover:text-white hover:bg-bg-sidebar-hover transition-colors text-sm"><i class="fa-solid fa-info-circle w-4 text-xs"></i><span>Kütüphane Bilgileri</span></a></li>
-                        <li><a href="/Ayarlar/Kullanicilar" data-menu-item="kullanıcılar users" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-sidebar-muted hover:text-white hover:bg-bg-sidebar-hover transition-colors text-sm"><i class="fa-solid fa-user-cog w-4 text-xs"></i><span>Kullanıcılar</span></a></li>
+                        <li><a href="/User" data-menu-item="kullanıcılar users" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-sidebar-muted hover:text-white hover:bg-bg-sidebar-hover transition-colors text-sm"><i class="fa-solid fa-user-cog w-4 text-xs"></i><span>Kullanıcılar</span></a></li>
+                        <li><a href="/ActivityLog" data-menu-item="işlem geçmişi audit log" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-sidebar-muted hover:text-white hover:bg-bg-sidebar-hover transition-colors text-sm"><i class="fa-solid fa-history w-4 text-xs"></i><span>İşlem Geçmişi</span></a></li>
                         <li><a href="/Ayarlar/Yedekleme" data-menu-item="yedekleme backup" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-text-sidebar-muted hover:text-white hover:bg-bg-sidebar-hover transition-colors text-sm"><i class="fa-solid fa-database w-4 text-xs"></i><span>Yedekleme</span></a></li>
                     </ul>
                 </li>
@@ -220,7 +235,7 @@
                 var user = await UserManager.GetUserAsync(User);
                 var initials = user != null ? $"{user.FirstName?.FirstOrDefault()}{user.LastName?.FirstOrDefault()}" : "?";
                 <div class="flex items-center gap-3 px-2">
-                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center">
                         <span class="text-white font-semibold text-sm">@initials.ToUpper()</span>
                     </div>
                     <div class="flex-1 min-w-0">
@@ -286,7 +301,7 @@
                                 <p class="text-sm font-medium text-text-primary">@currentUser?.FullName</p>
                                 <p class="text-xs text-text-muted">@currentUser?.Title</p>
                             </div>
-                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center cursor-pointer hover:ring-2 hover:ring-accent/50 transition-all">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center cursor-pointer hover:ring-2 hover:ring-accent/50 transition-all">
                                 <span class="text-white font-semibold text-sm">@userInitials.ToUpper()</span>
                             </div>
                             <form asp-controller="Account" asp-action="Logout" method="post">

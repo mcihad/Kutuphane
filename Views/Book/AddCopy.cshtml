@@ -4,9 +4,10 @@
     var libraries = ViewBag.Libraries as List<SelectListItem> ?? new();
 }
 
-<div class="max-w-2xl mx-auto py-6 px-4">
+<div class="py-6 px-4">
+    <!-- Header -->
     <div class="mb-6">
-        <nav class="flex items-center gap-2 text-sm text-text-muted mb-1">
+        <nav class="flex items-center gap-2 text-sm text-text-muted mb-2">
             <a href="@Url.Action("Index")" class="hover:text-accent"><i class="fa-solid fa-book mr-1"></i>Kitaplar</a>
             <i class="fa-solid fa-chevron-right text-xs"></i>
             <a href="@Url.Action("EditionDetails", new { id = Model.EditionId })" class="hover:text-accent">Basım</a>
@@ -17,111 +18,120 @@
         <p class="text-sm text-text-muted mt-1">@ViewBag.EditionTitle</p>
     </div>
 
-    <form asp-action="AddCopy" method="post" class="space-y-4">
+    <form asp-action="AddCopy" method="post">
         @Html.AntiForgeryToken()
         <input type="hidden" asp-for="EditionId" />
 
-        <div class="bg-bg-primary rounded-xl border border-border p-5 space-y-4">
-            <!-- Kütüphane & Demirbaş -->
-            <div class="grid grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs text-text-muted mb-1">Kütüphane *</label>
-                    <select asp-for="LibraryId" asp-items="libraries" class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent">
-                        <option value="">Seç</option>
-                    </select>
+        <div class="bg-bg-primary rounded-lg border border-border p-6 shadow-sm">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 rounded-md bg-blue-500/10 flex items-center justify-center">
+                    <i class="fa-solid fa-copy text-blue-600"></i>
                 </div>
                 <div>
-                    <label class="block text-xs text-text-muted mb-1">Demirbaş No</label>
+                    <h2 class="text-lg font-semibold text-text-primary">Kopya Bilgileri</h2>
+                    <p class="text-sm text-text-muted">Fiziksel kopya bilgilerini girin</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-12 gap-4">
+                <!-- Kütüphane | Demirbaş No (2-up) -->
+                <div class="col-span-6">
+                    <label class="block text-sm font-medium text-text-primary mb-1.5">Kütüphane <span class="text-danger">*</span></label>
+                    <select asp-for="LibraryId" asp-items="libraries" class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary focus:border-accent focus:outline-none transition-all">
+                        <option value="">Seçin...</option>
+                    </select>
+                </div>
+                <div class="col-span-6">
+                    <label class="block text-sm font-medium text-text-primary mb-1.5">Demirbaş Numarası</label>
                     <input asp-for="InventoryNumber" placeholder="DMB-001"
-                           class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
+                           class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:border-accent focus:outline-none transition-all" />
                 </div>
-            </div>
 
-            <!-- Barkod & Raf -->
-            <div class="grid grid-cols-4 gap-3">
-                <div>
-                    <label class="block text-xs text-text-muted mb-1">Barkod</label>
+                <!-- Barkod | Kat | Bölüm | Raf (4-up) -->
+                <div class="col-span-3">
+                    <label class="block text-sm font-medium text-text-primary mb-1.5">Barkod</label>
                     <input asp-for="Barcode" placeholder="Barkod"
-                           class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
+                           class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:border-accent focus:outline-none transition-all" />
                 </div>
-                <div>
-                    <label class="block text-xs text-text-muted mb-1">Kat</label>
+                <div class="col-span-3">
+                    <label class="block text-sm font-medium text-text-primary mb-1.5">Kat</label>
                     <input asp-for="ShelfFloor" placeholder="1"
-                           class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
+                           class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:border-accent focus:outline-none transition-all" />
                 </div>
-                <div>
-                    <label class="block text-xs text-text-muted mb-1">Bölüm</label>
+                <div class="col-span-3">
+                    <label class="block text-sm font-medium text-text-primary mb-1.5">Bölüm</label>
                     <input asp-for="ShelfSection" placeholder="A"
-                           class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
+                           class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:border-accent focus:outline-none transition-all" />
                 </div>
-                <div>
-                    <label class="block text-xs text-text-muted mb-1">Raf</label>
+                <div class="col-span-3">
+                    <label class="block text-sm font-medium text-text-primary mb-1.5">Raf</label>
                     <input asp-for="ShelfNumber" placeholder="12"
-                           class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
+                           class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:border-accent focus:outline-none transition-all" />
                 </div>
-            </div>
 
-            <!-- Durum -->
-            <div class="grid grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs text-text-muted mb-1">Durum</label>
-                    <select asp-for="Status" asp-items="Html.GetEnumSelectList<Kutuphane.Models.BookCopyStatus>()" class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent">
+                <!-- Durum | Fiziksel Durum (2-up) -->
+                <div class="col-span-6">
+                    <label class="block text-sm font-medium text-text-primary mb-1.5">Durum</label>
+                    <select asp-for="Status" asp-items="Html.GetEnumSelectList<Kutuphane.Models.BookCopyStatus>()" class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary focus:border-accent focus:outline-none transition-all">
                     </select>
                 </div>
-                <div>
-                    <label class="block text-xs text-text-muted mb-1">Fiziksel Durum</label>
-                    <select asp-for="Condition" asp-items="Html.GetEnumSelectList<Kutuphane.Models.BookCondition>()" class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent">
+                <div class="col-span-6">
+                    <label class="block text-sm font-medium text-text-primary mb-1.5">Fiziksel Durum</label>
+                    <select asp-for="Condition" asp-items="Html.GetEnumSelectList<Kutuphane.Models.BookCondition>()" class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary focus:border-accent focus:outline-none transition-all">
                     </select>
                 </div>
-            </div>
 
-            <!-- Edinme -->
-            <div class="grid grid-cols-3 gap-3">
-                <div>
-                    <label class="block text-xs text-text-muted mb-1">Edinme Türü</label>
-                    <select asp-for="AcquisitionType" asp-items="Html.GetEnumSelectList<Kutuphane.Models.AcquisitionType>()" class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent">
+                <!-- Edinme Türü | Tarih | Fiyat (3-up) -->
+                <div class="col-span-4">
+                    <label class="block text-sm font-medium text-text-primary mb-1.5">Edinme Türü</label>
+                    <select asp-for="AcquisitionType" asp-items="Html.GetEnumSelectList<Kutuphane.Models.AcquisitionType>()" class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary focus:border-accent focus:outline-none transition-all">
                     </select>
                 </div>
-                <div>
-                    <label class="block text-xs text-text-muted mb-1">Edinme Tarihi</label>
+                <div class="col-span-4">
+                    <label class="block text-sm font-medium text-text-primary mb-1.5">Edinme Tarihi</label>
                     <input asp-for="AcquisitionDate" type="date"
-                           class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
+                           class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary focus:border-accent focus:outline-none transition-all" />
                 </div>
-                <div>
-                    <label class="block text-xs text-text-muted mb-1">Edinme Fiyatı</label>
+                <div class="col-span-4">
+                    <label class="block text-sm font-medium text-text-primary mb-1.5">Edinme Fiyatı</label>
                     <input asp-for="AcquisitionPrice" type="number" step="0.01" placeholder="0.00"
-                           class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
+                           class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:border-accent focus:outline-none transition-all" />
                 </div>
-            </div>
 
-            <!-- Seçenekler -->
-            <div class="flex gap-4">
-                <label class="flex items-center gap-2 cursor-pointer">
-                    <input asp-for="IsLoanable" type="checkbox" class="w-4 h-4 rounded border-border text-accent" />
-                    <span class="text-sm text-text-primary">Ödünç Verilebilir</span>
-                </label>
-                <label class="flex items-center gap-2 cursor-pointer">
-                    <input asp-for="IsReference" type="checkbox" class="w-4 h-4 rounded border-border text-accent" />
-                    <span class="text-sm text-text-primary">Referans Kitabı</span>
-                </label>
-                <label class="flex items-center gap-2 cursor-pointer">
-                    <input asp-for="IsActive" type="checkbox" class="w-4 h-4 rounded border-border text-accent" />
-                    <span class="text-sm text-text-primary">Aktif</span>
-                </label>
-            </div>
+                <!-- Seçenekler -->
+                <div class="col-span-12">
+                    <div class="flex flex-wrap gap-6 pt-2">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input asp-for="IsLoanable" type="checkbox" class="w-4 h-4 rounded border-border text-accent focus:ring-accent" />
+                            <span class="text-sm font-medium text-text-primary">Ödünç Verilebilir</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input asp-for="IsReference" type="checkbox" class="w-4 h-4 rounded border-border text-accent focus:ring-accent" />
+                            <span class="text-sm font-medium text-text-primary">Referans Kitabı</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input asp-for="IsActive" type="checkbox" class="w-4 h-4 rounded border-border text-accent focus:ring-accent" />
+                            <span class="text-sm font-medium text-text-primary">Aktif</span>
+                        </label>
+                    </div>
+                </div>
 
-            <!-- Notlar -->
-            <div>
-                <label class="block text-xs text-text-muted mb-1">Notlar</label>
-                <textarea asp-for="Notes" rows="2" placeholder="Kopya hakkında notlar..."
-                          class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm resize-none focus:ring-2 focus:ring-accent"></textarea>
+                <!-- Notlar - Full Width -->
+                <div class="col-span-12">
+                    <label class="block text-sm font-medium text-text-primary mb-1.5">Notlar</label>
+                    <textarea asp-for="Notes" rows="3" placeholder="Kopya hakkında notlar..."
+                              class="w-full px-4 py-3 rounded-md border border-border bg-bg-secondary text-text-primary placeholder-text-muted resize-none focus:border-accent focus:outline-none transition-all"></textarea>
+                </div>
             </div>
         </div>
 
-        <div class="flex gap-3 justify-end">
-            <a href="@Url.Action("EditionDetails", new { id = Model.EditionId })" class="px-4 py-2 rounded-lg text-sm text-text-muted hover:text-text-primary bg-bg-secondary border border-border">İptal</a>
-            <button type="submit" class="px-5 py-2 rounded-lg text-sm font-medium text-white bg-accent hover:bg-accent-hover flex items-center gap-2">
-                <i class="fa-solid fa-save"></i>Kaydet
+        <!-- Action Buttons -->
+        <div class="flex items-center justify-end gap-3 mt-6">
+            <a href="@Url.Action("EditionDetails", new { id = Model.EditionId })" class="px-6 py-2.5 rounded-md text-sm font-medium text-text-muted hover:text-text-primary bg-bg-secondary border border-border hover:bg-bg-tertiary transition-all">
+                İptal
+            </a>
+            <button type="submit" class="px-6 py-2.5 rounded-md text-sm font-medium text-white bg-accent hover:bg-accent-hover shadow-lg shadow-accent/30 transition-all flex items-center gap-2">
+                <i class="fa-solid fa-save"></i> Kaydet
             </button>
         </div>
     </form>

@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Kutuphane.Data;
 using Kutuphane.Models;
 using Kutuphane.Models.ViewModels;
+using Kutuphane.Services;
 
 namespace Kutuphane.Controllers;
 
@@ -15,11 +16,13 @@ public class AuthorController : Controller
 {
     private readonly ApplicationDbContext _context;
     private readonly ILogger<AuthorController> _logger;
+    private readonly IActivityLogService _activityLog;
 
-    public AuthorController(ApplicationDbContext context, ILogger<AuthorController> logger)
+    public AuthorController(ApplicationDbContext context, ILogger<AuthorController> logger, IActivityLogService activityLog)
     {
         _context = context;
         _logger = logger;
+        _activityLog = activityLog;
     }
 
     /// <summary>
@@ -107,6 +110,8 @@ public class AuthorController : Controller
         _context.Authors.Add(model);
         await _context.SaveChangesAsync();
 
+        await _activityLog.LogAsync("Author", model.Id, model.FullName, ActivityType.Create, "Yeni yazar eklendi");
+
         TempData["SuccessMessage"] = $"'{model.FullName}' yazarı eklendi.";
         return RedirectToAction(nameof(Index));
     }
@@ -149,6 +154,8 @@ public class AuthorController : Controller
 
         await _context.SaveChangesAsync();
 
+        await _activityLog.LogAsync("Author", author.Id, author.FullName, ActivityType.Update, "Yazar güncellendi");
+
         TempData["SuccessMessage"] = $"'{author.FullName}' yazarı güncellendi.";
         return RedirectToAction(nameof(Index));
     }
@@ -188,10 +195,14 @@ public class AuthorController : Controller
             return RedirectToAction(nameof(Index));
         }
 
+        var authorName = author.FullName;
+        var authorId = author.Id;
         _context.Authors.Remove(author);
         await _context.SaveChangesAsync();
 
-        TempData["SuccessMessage"] = $"'{author.FullName}' yazarı silindi.";
+        await _activityLog.LogAsync("Author", authorId, authorName, ActivityType.Delete, "Yazar silindi");
+
+        TempData["SuccessMessage"] = $"'{authorName}' yazarı silindi.";
         return RedirectToAction(nameof(Index));
     }
 

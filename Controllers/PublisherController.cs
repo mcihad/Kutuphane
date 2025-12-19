@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Kutuphane.Data;
 using Kutuphane.Models;
 using Kutuphane.Models.ViewModels;
+using Kutuphane.Services;
 
 namespace Kutuphane.Controllers;
 
@@ -15,11 +16,13 @@ public class PublisherController : Controller
 {
     private readonly ApplicationDbContext _context;
     private readonly ILogger<PublisherController> _logger;
+    private readonly IActivityLogService _activityLog;
 
-    public PublisherController(ApplicationDbContext context, ILogger<PublisherController> logger)
+    public PublisherController(ApplicationDbContext context, ILogger<PublisherController> logger, IActivityLogService activityLog)
     {
         _context = context;
         _logger = logger;
+        _activityLog = activityLog;
     }
 
     /// <summary>
@@ -106,6 +109,8 @@ public class PublisherController : Controller
         _context.Publishers.Add(model);
         await _context.SaveChangesAsync();
 
+        await _activityLog.LogAsync("Publisher", model.Id, model.Name, ActivityType.Create, "Yeni yayınevi eklendi");
+
         TempData["SuccessMessage"] = $"'{model.Name}' yayınevi eklendi.";
         return RedirectToAction(nameof(Index));
     }
@@ -150,6 +155,8 @@ public class PublisherController : Controller
 
         await _context.SaveChangesAsync();
 
+        await _activityLog.LogAsync("Publisher", publisher.Id, publisher.Name, ActivityType.Update, "Yayınevi güncellendi");
+
         TempData["SuccessMessage"] = $"'{publisher.Name}' yayınevi güncellendi.";
         return RedirectToAction(nameof(Index));
     }
@@ -189,10 +196,14 @@ public class PublisherController : Controller
             return RedirectToAction(nameof(Index));
         }
 
+        var publisherName = publisher.Name;
+        var publisherId = publisher.Id;
         _context.Publishers.Remove(publisher);
         await _context.SaveChangesAsync();
 
-        TempData["SuccessMessage"] = $"'{publisher.Name}' yayınevi silindi.";
+        await _activityLog.LogAsync("Publisher", publisherId, publisherName, ActivityType.Delete, "Yayınevi silindi");
+
+        TempData["SuccessMessage"] = $"'{publisherName}' yayınevi silindi.";
         return RedirectToAction(nameof(Index));
     }
 

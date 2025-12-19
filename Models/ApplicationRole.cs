@@ -42,14 +42,14 @@ public static class Roles
     public const string SuperAdmin = "SuperAdmin";
 
     /// <summary>
-    /// Yönetici - Kütüphane yönetimi
+    /// Yönetici - Sistem yönetimi
     /// </summary>
     public const string Admin = "Admin";
 
     /// <summary>
-    /// Kütüphaneci - Ödünç işlemleri
+    /// Kütüphane - Kütüphane yönetimi
     /// </summary>
-    public const string Kutuphaneci = "Kutuphaneci";
+    public const string Kutuphane = "Kutuphane";
 
     /// <summary>
     /// Memur - Sınırlı işlemler
@@ -59,16 +59,17 @@ public static class Roles
     /// <summary>
     /// Tüm roller
     /// </summary>
-    public static readonly string[] All = [SuperAdmin, Admin, Kutuphaneci, Memur];
+    public static readonly string[] All = [SuperAdmin, Admin, Kutuphane, Memur];
 
     /// <summary>
     /// Rol açıklamaları
     /// </summary>
     public static readonly Dictionary<string, string> Descriptions = new()
     {
-        { SuperAdmin, "Tüm sistem üzerinde tam yetki" },
-        { Admin, "Kütüphane yönetimi yetkisi" },
-        { Kutuphaneci, "Ödünç verme ve iade işlemleri yetkisi" },
-        { Memur, "Sınırlı işlem yetkisi" }
+        { SuperAdmin, "Süper Yönetici" },
+        { Admin, "Yönetici" },
+        { Kutuphane, "Kütüphane" },
+        { Memur, "Memur" }
     };
 }
+

@@ -72,9 +72,8 @@ export class DynamicSelect {
         this.input.type = 'text';
         this.input.placeholder = this.config.placeholder!;
         this.input.autocomplete = 'off';
-        this.input.className = `w-full px-4 py-3 pr-20 rounded-xl border border-border bg-bg-secondary 
-            text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 
-            focus:ring-accent focus:border-transparent transition-all`;
+        this.input.className = `w-full px-3 py-2.5 pr-20 rounded-md border border-border bg-bg-secondary 
+            text-text-primary placeholder-text-muted focus:outline-none focus:border-accent transition-all`;
 
         // Action buttons
         const actions = document.createElement('div');
@@ -111,7 +110,7 @@ export class DynamicSelect {
         // Dropdown
         this.dropdown = document.createElement('div');
         this.dropdown.className = `ds-dropdown absolute z-50 w-full mt-1 bg-bg-primary border border-border 
-            rounded-xl shadow-2xl shadow-black/10 max-h-72 overflow-y-auto opacity-0 invisible 
+            rounded-md shadow-lg max-h-72 overflow-y-auto opacity-0 invisible 
             scale-95 origin-top transition-all duration-150`;
 
         // Hidden inputs for form submission
@@ -368,8 +367,8 @@ export class DynamicSelect {
         // Tags
         if (this.config.multiple) {
             this.selectedContainer.innerHTML = this.selectedOptions.map(opt => `
-                <span class="ds-tag inline-flex items-center gap-1.5 px-2.5 py-1 bg-accent/10 
-                    text-accent text-sm font-medium rounded-lg" data-id="${opt.id}">
+                <span class="ds-tag inline-flex items-center gap-1.5 px-2 py-0.5 bg-accent/10 
+                    text-accent text-sm font-medium rounded" data-id="${opt.id}">
                     ${this.escapeHtml(opt.text)}
                     <button type="button" class="ds-tag-remove hover:text-accent-hover">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -501,8 +500,8 @@ export class DynamicSelect {
 
     private getModalForm(type: string, initialValue: string): string {
         const escaped = this.escapeHtml(initialValue);
-        const inputClass = 'w-full px-4 py-2.5 rounded-xl border border-border bg-bg-secondary text-text-primary focus:ring-2 focus:ring-accent focus:border-transparent';
-        const btnClass = 'flex-1 px-4 py-2.5 rounded-xl font-medium transition-colors';
+        const inputClass = 'w-full px-3 py-2 rounded-md border border-border bg-bg-secondary text-text-primary focus:border-accent focus:outline-none';
+        const btnClass = 'flex-1 px-4 py-2 rounded-md font-medium transition-colors';
 
         const forms: Record<string, string> = {
             author: `

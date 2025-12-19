@@ -181,7 +181,7 @@ namespace Kutuphane.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Authors");
+                    b.ToTable("Authors", (string)null);
                 });
 
             modelBuilder.Entity("Kutuphane.Models.Book", b =>
@@ -261,7 +261,7 @@ namespace Kutuphane.Migrations
                     b.HasIndex("Uuid")
                         .IsUnique();
 
-                    b.ToTable("Books");
+                    b.ToTable("Books", (string)null);
                 });
 
             modelBuilder.Entity("Kutuphane.Models.BookAuthor", b =>
@@ -291,7 +291,7 @@ namespace Kutuphane.Migrations
                     b.HasIndex("BookId", "AuthorId", "Role")
                         .IsUnique();
 
-                    b.ToTable("BookAuthors");
+                    b.ToTable("BookAuthors", (string)null);
                 });
 
             modelBuilder.Entity("Kutuphane.Models.BookCategory", b =>
@@ -316,7 +316,7 @@ namespace Kutuphane.Migrations
                     b.HasIndex("BookId", "CategoryId")
                         .IsUnique();
 
-                    b.ToTable("BookCategories");
+                    b.ToTable("BookCategories", (string)null);
                 });
 
             modelBuilder.Entity("Kutuphane.Models.BookCopy", b =>
@@ -412,7 +412,7 @@ namespace Kutuphane.Migrations
                     b.HasIndex("Uuid")
                         .IsUnique();
 
-                    b.ToTable("BookCopies");
+                    b.ToTable("BookCopies", (string)null);
                 });
 
             modelBuilder.Entity("Kutuphane.Models.BookEdition", b =>
@@ -513,7 +513,7 @@ namespace Kutuphane.Migrations
                     b.HasIndex("Uuid")
                         .IsUnique();
 
-                    b.ToTable("BookEditions");
+                    b.ToTable("BookEditions", (string)null);
                 });
 
             modelBuilder.Entity("Kutuphane.Models.Category", b =>
@@ -562,7 +562,7 @@ namespace Kutuphane.Migrations
 
                     b.HasIndex("ParentId");
 
-                    b.ToTable("Categories");
+                    b.ToTable("Categories", (string)null);
                 });
 
             modelBuilder.Entity("Kutuphane.Models.EditionTranslator", b =>
@@ -587,7 +587,7 @@ namespace Kutuphane.Migrations
                     b.HasIndex("EditionId", "AuthorId")
                         .IsUnique();
 
-                    b.ToTable("EditionTranslators");
+                    b.ToTable("EditionTranslators", (string)null);
                 });
 
             modelBuilder.Entity("Kutuphane.Models.Language", b =>
@@ -621,7 +621,7 @@ namespace Kutuphane.Migrations
                     b.HasIndex("Code")
                         .IsUnique();
 
-                    b.ToTable("Languages");
+                    b.ToTable("Languages", (string)null);
                 });
 
             modelBuilder.Entity("Kutuphane.Models.Library", b =>
@@ -670,7 +670,7 @@ namespace Kutuphane.Migrations
                     b.HasIndex("Code")
                         .IsUnique();
 
-                    b.ToTable("Libraries");
+                    b.ToTable("Libraries", (string)null);
                 });
 
             modelBuilder.Entity("Kutuphane.Models.Loan", b =>
@@ -737,7 +737,7 @@ namespace Kutuphane.Migrations
 
                     b.HasIndex("MemberId");
 
-                    b.ToTable("Loans");
+                    b.ToTable("Loans", (string)null);
                 });
 
             modelBuilder.Entity("Kutuphane.Models.Member", b =>
@@ -808,7 +808,7 @@ namespace Kutuphane.Migrations
 
                     b.HasIndex("MemberTypeId");
 
-                    b.ToTable("Members");
+                    b.ToTable("Members", (string)null);
                 });
 
             modelBuilder.Entity("Kutuphane.Models.MemberType", b =>
@@ -843,7 +843,7 @@ namespace Kutuphane.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("MemberTypes");
+                    b.ToTable("MemberTypes", (string)null);
                 });
 
             modelBuilder.Entity("Kutuphane.Models.Publisher", b =>
@@ -904,7 +904,7 @@ namespace Kutuphane.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Publishers");
+                    b.ToTable("Publishers", (string)null);
                 });
 
             modelBuilder.Entity("Kutuphane.Models.UserLibrary", b =>
@@ -938,7 +938,7 @@ namespace Kutuphane.Migrations
                     b.HasIndex("UserId", "LibraryId")
                         .IsUnique();
 
-                    b.ToTable("UserLibraries");
+                    b.ToTable("UserLibraries", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

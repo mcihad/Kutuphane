@@ -38,6 +38,9 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, Applicati
     // Ödünç Yönetimi
     public DbSet<Loan> Loans { get; set; }
 
+    // İşlem Geçmişi
+    public DbSet<ActivityLog> ActivityLogs { get; set; }
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

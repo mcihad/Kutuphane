@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Kutuphane.Data;
 using Kutuphane.Models;
 using Kutuphane.Models.ViewModels;
+using Kutuphane.Services;
 
 namespace Kutuphane.Controllers;
 
@@ -18,15 +19,18 @@ public class LibraryController : Controller
     private readonly ApplicationDbContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly ILogger<LibraryController> _logger;
+    private readonly IActivityLogService _activityLog;
 
     public LibraryController(
         ApplicationDbContext context,
         UserManager<ApplicationUser> userManager,
-        ILogger<LibraryController> logger)
+        ILogger<LibraryController> logger,
+        IActivityLogService activityLog)
     {
         _context = context;
         _userManager = userManager;
         _logger = logger;
+        _activityLog = activityLog;
     }
 
     /// <summary>
@@ -180,6 +184,7 @@ public class LibraryController : Controller
         }
 
         _logger.LogInformation("Kütüphane oluşturuldu: {LibraryName} ({LibraryCode})", library.Name, library.Code);
+        await _activityLog.LogAsync("Library", library.Id, library.Name, ActivityType.Create, "Yeni kütüphane oluşturuldu");
         TempData["SuccessMessage"] = $"'{library.Name}' kütüphanesi başarıyla oluşturuldu.";
 
         return RedirectToAction(nameof(Index));
@@ -285,6 +290,7 @@ public class LibraryController : Controller
         await _context.SaveChangesAsync();
 
         _logger.LogInformation("Kütüphane güncellendi: {LibraryName} ({LibraryCode})", library.Name, library.Code);
+        await _activityLog.LogAsync("Library", library.Id, library.Name, ActivityType.Update, "Kütüphane güncellendi");
         TempData["SuccessMessage"] = $"'{library.Name}' kütüphanesi başarıyla güncellendi.";
 
         return RedirectToAction(nameof(Index));
@@ -326,6 +332,7 @@ public class LibraryController : Controller
         await _context.SaveChangesAsync();
 
         _logger.LogInformation("Kütüphane silindi: {LibraryName}", libraryName);
+        await _activityLog.LogAsync("Library", id, libraryName, ActivityType.Delete, "Kütüphane silindi");
         TempData["SuccessMessage"] = $"'{libraryName}' kütüphanesi başarıyla silindi.";
 
         return RedirectToAction(nameof(Index));

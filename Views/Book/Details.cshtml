@@ -2,31 +2,33 @@
 @{
     ViewData["Title"] = Model.Title;
     var primaryAuthor = Model.Authors.OrderBy(a => a.Order).FirstOrDefault();
+    var totalCopies = Model.Editions.Sum(e => e.CopyCount);
+    var availableCopies = Model.Editions.Sum(e => e.AvailableCopyCount);
 }
 
 <!-- Breadcrumb -->
-<nav class="flex items-center gap-2 text-sm mb-6">
+<nav class="flex items-center gap-2 text-sm mb-5">
     <a href="@Url.Action("Index")" class="text-text-muted hover:text-accent transition-colors">
         <i class="fa-solid fa-book"></i> Kitaplar
     </a>
     <i class="fa-solid fa-chevron-right text-xs text-text-muted"></i>
-    <span class="text-text-primary truncate max-w-[200px]">@Model.Title</span>
+    <span class="text-text-primary truncate max-w-[300px]">@Model.Title</span>
 </nav>
 
 <!-- Alerts -->
 @if (TempData["SuccessMessage"] != null)
 {
-    <div class="mb-4 p-4 bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 rounded-xl flex items-center gap-3">
+    <div class="mb-4 px-4 py-3 bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 rounded-lg flex items-center gap-3">
         <i class="fa-solid fa-check-circle text-green-500"></i>
-        <p class="text-sm text-green-700 dark:text-green-300">@TempData["SuccessMessage"]</p>
+        <span class="text-green-700 dark:text-green-300">@TempData["SuccessMessage"]</span>
     </div>
 }
 
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-    <!-- Sol: Kapak ve Temel Bilgiler -->
-    <div class="space-y-6">
+<div class="grid grid-cols-1 lg:grid-cols-4 gap-5">
+    <!-- Sol: Kapak ve İşlemler -->
+    <div class="space-y-4">
         <!-- Kapak -->
-        <div class="bg-bg-primary rounded-xl border border-border overflow-hidden">
+        <div class="bg-bg-primary rounded-lg border border-border overflow-hidden">
             <div class="aspect-[3/4] bg-gradient-to-br from-slate-700 to-slate-900 relative">
                 @if (!string.IsNullOrEmpty(Model.CoverImageUrl))
                 {
@@ -35,19 +37,19 @@
                 else
                 {
                     <div class="absolute inset-0 flex items-center justify-center">
-                        <i class="fa-solid fa-book text-8xl text-slate-500"></i>
+                        <i class="fa-solid fa-book text-6xl text-slate-500"></i>
                     </div>
                 }
             </div>
             
             <!-- QR Code -->
-            <div class="p-4 border-t border-border">
+            <div class="p-3 border-t border-border">
                 <div class="flex items-center justify-between">
                     <div>
-                        <p class="text-xs text-text-muted">Kitap UUID</p>
+                        <p class="text-xs text-text-muted">UUID</p>
                         <code class="text-xs text-text-secondary">@Model.Uuid.ToString().Substring(0, 8)...</code>
                     </div>
-                    <button onclick="generateQR('@Model.Uuid')" class="p-2 rounded-lg bg-bg-secondary hover:bg-bg-tertiary transition-colors" title="QR Kod Oluştur">
+                    <button onclick="generateQR('@Model.Uuid')" class="p-2 rounded-lg bg-bg-secondary hover:bg-bg-tertiary transition-colors" title="QR Kod">
                         <i class="fa-solid fa-qrcode text-text-muted"></i>
                     </button>
                 </div>
@@ -55,46 +57,46 @@
         </div>
 
         <!-- İşlemler -->
-        <div class="bg-bg-primary rounded-xl border border-border p-4 space-y-2">
-            <a href="@Url.Action("Edit", new { id = Model.Id })" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-bg-secondary transition-colors w-full">
+        <div class="bg-bg-primary rounded-lg border border-border p-3 space-y-1">
+            <a href="@Url.Action("Edit", new { id = Model.Id })" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-bg-secondary transition-colors w-full">
                 <i class="fa-solid fa-pen text-blue-500 w-5"></i>
-                <span class="text-text-primary">Kitabı Düzenle</span>
+                <span class="text-text-primary text-sm">Kitabı Düzenle</span>
             </a>
-            <a href="@Url.Action("CreateEdition", new { bookId = Model.Id })" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-bg-secondary transition-colors w-full">
+            <a href="@Url.Action("CreateEdition", new { bookId = Model.Id })" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-bg-secondary transition-colors w-full">
                 <i class="fa-solid fa-plus text-green-500 w-5"></i>
-                <span class="text-text-primary">Yeni Baskı Ekle</span>
+                <span class="text-text-primary text-sm">Yeni Baskı Ekle</span>
             </a>
             @if (User.IsInRole("SuperAdmin") || User.IsInRole("Admin"))
             {
                 <form asp-action="Delete" method="post" onsubmit="return confirm('Bu kitabı silmek istediğinize emin misiniz?');" class="w-full">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="id" value="@Model.Id" />
-                    <button type="submit" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-red-500/10 transition-colors w-full text-left">
+                    <button type="submit" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-red-500/10 transition-colors w-full text-left">
                         <i class="fa-solid fa-trash text-red-500 w-5"></i>
-                        <span class="text-red-500">Kitabı Sil</span>
+                        <span class="text-red-500 text-sm">Kitabı Sil</span>
                     </button>
                 </form>
             }
         </div>
 
         <!-- İstatistikler -->
-        <div class="bg-bg-primary rounded-xl border border-border p-4">
-            <h3 class="font-semibold text-text-primary mb-3">İstatistikler</h3>
-            <div class="grid grid-cols-2 gap-3">
-                <div class="bg-bg-secondary rounded-lg p-3 text-center">
-                    <p class="text-2xl font-bold text-accent">@Model.Editions.Count</p>
+        <div class="bg-bg-primary rounded-lg border border-border p-3">
+            <h3 class="font-semibold text-text-primary mb-2 text-sm">İstatistikler</h3>
+            <div class="grid grid-cols-2 gap-2">
+                <div class="bg-bg-secondary rounded-lg p-2.5 text-center">
+                    <p class="text-xl font-bold text-accent">@Model.Editions.Count</p>
                     <p class="text-xs text-text-muted">Baskı</p>
                 </div>
-                <div class="bg-bg-secondary rounded-lg p-3 text-center">
-                    <p class="text-2xl font-bold text-green-500">@Model.Editions.Sum(e => e.AvailableCopyCount)</p>
-                    <p class="text-xs text-text-muted">Müsait Kopya</p>
+                <div class="bg-bg-secondary rounded-lg p-2.5 text-center">
+                    <p class="text-xl font-bold text-green-500">@availableCopies</p>
+                    <p class="text-xs text-text-muted">Müsait</p>
                 </div>
-                <div class="bg-bg-secondary rounded-lg p-3 text-center">
-                    <p class="text-2xl font-bold text-blue-500">@Model.Editions.Sum(e => e.CopyCount)</p>
+                <div class="bg-bg-secondary rounded-lg p-2.5 text-center">
+                    <p class="text-xl font-bold text-blue-500">@totalCopies</p>
                     <p class="text-xs text-text-muted">Toplam Kopya</p>
                 </div>
-                <div class="bg-bg-secondary rounded-lg p-3 text-center">
-                    <p class="text-2xl font-bold text-purple-500">@Model.VolumeCount</p>
+                <div class="bg-bg-secondary rounded-lg p-2.5 text-center">
+                    <p class="text-xl font-bold text-cyan-500">@Model.VolumeCount</p>
                     <p class="text-xs text-text-muted">Cilt</p>
                 </div>
             </div>
@@ -102,9 +104,9 @@
     </div>
 
     <!-- Sağ: Detaylar -->
-    <div class="lg:col-span-2 space-y-6">
+    <div class="lg:col-span-3 space-y-4">
         <!-- Başlık ve Yazarlar -->
-        <div class="bg-bg-primary rounded-xl border border-border p-6">
+        <div class="bg-bg-primary rounded-lg border border-border p-5">
             <h1 class="text-2xl font-bold text-text-primary">@Model.Title</h1>
             @if (!string.IsNullOrEmpty(Model.Subtitle))
             {
@@ -112,15 +114,15 @@
             }
             @if (!string.IsNullOrEmpty(Model.OriginalTitle))
             {
-                <p class="text-sm text-text-muted mt-2 italic">Orijinal: @Model.OriginalTitle</p>
+                <p class="text-sm text-text-muted mt-1 italic">Orijinal: @Model.OriginalTitle</p>
             }
 
             <!-- Yazarlar -->
-            <div class="flex flex-wrap gap-3 mt-4">
+            <div class="flex flex-wrap gap-2 mt-4">
                 @foreach (var author in Model.Authors.OrderBy(a => a.Order))
                 {
                     <div class="flex items-center gap-2 bg-bg-secondary rounded-full px-3 py-1.5">
-                        <div class="w-6 h-6 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center overflow-hidden">
+                        <div class="w-6 h-6 rounded-full bg-gradient-to-br from-cyan-500 to-teal-500 flex items-center justify-center overflow-hidden">
                             @if (!string.IsNullOrEmpty(author.PhotoUrl))
                             {
                                 <img src="@author.PhotoUrl" class="w-full h-full object-cover" />
@@ -159,8 +161,8 @@
         <!-- Kategoriler -->
         @if (Model.Categories.Any())
         {
-            <div class="bg-bg-primary rounded-xl border border-border p-6">
-                <h3 class="font-semibold text-text-primary mb-3">Kategoriler</h3>
+            <div class="bg-bg-primary rounded-lg border border-border p-4">
+                <h3 class="font-semibold text-text-primary mb-2">Kategoriler</h3>
                 <div class="flex flex-wrap gap-2">
                     @foreach (var cat in Model.Categories)
                     {
@@ -177,9 +179,9 @@
         <!-- Açıklama -->
         @if (!string.IsNullOrEmpty(Model.Description))
         {
-            <div class="bg-bg-primary rounded-xl border border-border p-6">
-                <h3 class="font-semibold text-text-primary mb-3">Özet</h3>
-                <div class="prose prose-sm dark:prose-invert max-w-none text-text-secondary">
+            <div class="bg-bg-primary rounded-lg border border-border p-4">
+                <h3 class="font-semibold text-text-primary mb-2">Özet</h3>
+                <div class="text-text-secondary leading-relaxed">
                     @Html.Raw(Model.Description.Replace("\n", "<br/>"))
                 </div>
             </div>
@@ -188,20 +190,20 @@
         <!-- Anahtar Kelimeler -->
         @if (!string.IsNullOrEmpty(Model.Keywords))
         {
-            <div class="bg-bg-primary rounded-xl border border-border p-6">
-                <h3 class="font-semibold text-text-primary mb-3">Anahtar Kelimeler</h3>
+            <div class="bg-bg-primary rounded-lg border border-border p-4">
+                <h3 class="font-semibold text-text-primary mb-2">Anahtar Kelimeler</h3>
                 <div class="flex flex-wrap gap-2">
                     @foreach (var keyword in Model.Keywords.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
                     {
-                        <span class="px-2 py-1 bg-bg-secondary rounded text-xs text-text-muted">#@keyword</span>
+                        <span class="px-2 py-1 bg-bg-secondary rounded text-sm text-text-muted">#@keyword</span>
                     }
                 </div>
             </div>
         }
 
         <!-- Baskılar -->
-        <div class="bg-bg-primary rounded-xl border border-border overflow-hidden">
-            <div class="px-6 py-4 border-b border-border flex items-center justify-between">
+        <div class="bg-bg-primary rounded-lg border border-border overflow-hidden">
+            <div class="px-4 py-3 border-b border-border flex items-center justify-between">
                 <h3 class="font-semibold text-text-primary">Baskılar</h3>
                 <a href="@Url.Action("CreateEdition", new { bookId = Model.Id })" class="text-sm text-accent hover:underline">
                     <i class="fa-solid fa-plus mr-1"></i>Yeni Baskı
@@ -216,7 +218,7 @@
                         <div class="p-4 hover:bg-bg-secondary/50 transition-colors">
                             <div class="flex gap-4">
                                 <!-- Mini Kapak -->
-                                <div class="w-16 h-24 bg-gradient-to-br from-slate-600 to-slate-800 rounded-lg flex-shrink-0 overflow-hidden">
+                                <div class="w-14 h-20 bg-gradient-to-br from-slate-600 to-slate-800 rounded-lg flex-shrink-0 overflow-hidden">
                                     @if (!string.IsNullOrEmpty(edition.CoverImageUrl))
                                     {
                                         <img src="@edition.CoverImageUrl" class="w-full h-full object-cover" />
@@ -241,11 +243,9 @@
                                                 <p class="text-sm text-text-secondary">@edition.PublisherName</p>
                                             }
                                         </div>
-                                        <div class="flex items-center gap-1">
-                                            <span class="px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs">
-                                                @edition.AvailableCopyCount/@edition.CopyCount
-                                            </span>
-                                        </div>
+                                        <span class="px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs">
+                                            @edition.AvailableCopyCount/@edition.CopyCount
+                                        </span>
                                     </div>
 
                                     <div class="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs text-text-muted">
@@ -275,10 +275,10 @@
                                     }
 
                                     <div class="flex gap-2 mt-3">
-                                        <a href="@Url.Action("EditionDetails", new { id = edition.Id })" class="px-2 py-1 text-xs bg-bg-secondary hover:bg-bg-tertiary rounded transition-colors">
+                                        <a href="@Url.Action("EditionDetails", new { id = edition.Id })" class="px-3 py-1.5 text-xs bg-bg-secondary hover:bg-bg-tertiary rounded-lg transition-colors">
                                             <i class="fa-solid fa-eye mr-1"></i>Detay
                                         </a>
-                                        <a href="@Url.Action("AddCopy", new { editionId = edition.Id })" class="px-2 py-1 text-xs bg-accent/10 text-accent hover:bg-accent/20 rounded transition-colors">
+                                        <a href="@Url.Action("AddCopy", new { editionId = edition.Id })" class="px-3 py-1.5 text-xs bg-accent/10 text-accent hover:bg-accent/20 rounded-lg transition-colors">
                                             <i class="fa-solid fa-plus mr-1"></i>Kopya Ekle
                                         </a>
                                     </div>
@@ -299,13 +299,30 @@
                 </div>
             }
         </div>
+
+        <!-- Son İşlemler -->
+        <div class="bg-bg-primary rounded-lg border border-border overflow-hidden mt-6">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-border">
+                <h3 class="font-semibold text-text-primary">
+                    <i class="fa-solid fa-clock-rotate-left text-accent mr-2"></i>Son İşlemler
+                </h3>
+                <a href="/ActivityLog?entityType=Book&entityId=@Model.Id" class="text-xs text-accent hover:underline">
+                    Tümünü Gör <i class="fa-solid fa-arrow-right ml-1"></i>
+                </a>
+            </div>
+            <div id="activityLogTable" class="p-4">
+                <div class="text-center text-text-muted py-4">
+                    <i class="fa-solid fa-spinner fa-spin"></i> Yükleniyor...
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
 <!-- QR Modal -->
 <div id="qrModal" class="fixed inset-0 z-50 hidden">
     <div class="absolute inset-0 bg-black/50" onclick="closeQRModal()"></div>
-    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-bg-primary rounded-xl p-6 max-w-sm w-full">
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-bg-primary rounded-lg p-5 max-w-sm w-full border border-border">
         <h3 class="font-semibold text-text-primary mb-4">QR Kod</h3>
         <div id="qrCode" class="flex items-center justify-center bg-white p-4 rounded-lg"></div>
         <button onclick="closeQRModal()" class="w-full mt-4 px-4 py-2 bg-bg-secondary rounded-lg text-text-secondary hover:bg-bg-tertiary transition-colors">
@@ -328,5 +345,51 @@
         function closeQRModal() {
             document.getElementById('qrModal').classList.add('hidden');
         }
+
+        // Load activity log table
+        fetch('/ActivityLog/GetEntityLogs?entityType=Book&entityId=@Model.Id&limit=10')
+            .then(r => r.json())
+            .then(data => {
+                if (data.success && data.data.length > 0) {
+                    let html = `<table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-border text-left text-text-muted">
+                                <th class="py-2 px-2">Tarih</th>
+                                <th class="py-2 px-2">İşlem</th>
+                                <th class="py-2 px-2">Açıklama</th>
+                                <th class="py-2 px-2">Kullanıcı</th>
+                            </tr>
+                        </thead>
+                        <tbody>`;
+                    data.data.forEach(log => {
+                        const date = new Date(log.createdAt).toLocaleString('tr-TR');
+                        const actionClass = {
+                            0: 'text-green-500',
+                            1: 'text-blue-500',
+                            2: 'text-red-500',
+                            3: 'text-purple-500'
+                        }[log.action] || 'text-text-secondary';
+                        const actionIcon = {
+                            0: 'fa-plus',
+                            1: 'fa-pen',
+                            2: 'fa-trash',
+                            3: 'fa-eye'
+                        }[log.action] || 'fa-circle';
+                        html += `<tr class="border-b border-border/50 hover:bg-bg-secondary/50">
+                            <td class="py-2.5 px-2 text-text-muted">${date}</td>
+                            <td class="py-2.5 px-2"><i class="fa-solid ${actionIcon} ${actionClass} mr-1"></i><span class="${actionClass}">${log.actionDisplay || ''}</span></td>
+                            <td class="py-2.5 px-2 text-text-secondary">${log.description || '-'}</td>
+                            <td class="py-2.5 px-2 text-text-secondary">${log.user?.fullName || '-'}</td>
+                        </tr>`;
+                    });
+                    html += '</tbody></table>';
+                    document.getElementById('activityLogTable').innerHTML = html;
+                } else {
+                    document.getElementById('activityLogTable').innerHTML = '<p class="text-center text-text-muted py-4">Henüz işlem kaydı yok.</p>';
+                }
+            })
+            .catch(() => {
+                document.getElementById('activityLogTable').innerHTML = '<p class="text-center text-text-muted py-4">Yüklenemedi.</p>';
+            });
     </script>
 }

@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Kutuphane.Data;
 using Kutuphane.Models;
 using Kutuphane.Models.ViewModels;
+using Kutuphane.Services;
 
 namespace Kutuphane.Controllers;
 
@@ -15,11 +16,13 @@ public class LanguageController : Controller
 {
     private readonly ApplicationDbContext _context;
     private readonly ILogger<LanguageController> _logger;
+    private readonly IActivityLogService _activityLog;
 
-    public LanguageController(ApplicationDbContext context, ILogger<LanguageController> logger)
+    public LanguageController(ApplicationDbContext context, ILogger<LanguageController> logger, IActivityLogService activityLog)
     {
         _context = context;
         _logger = logger;
+        _activityLog = activityLog;
     }
 
     /// <summary>
@@ -105,6 +108,8 @@ public class LanguageController : Controller
         _context.Languages.Add(model);
         await _context.SaveChangesAsync();
 
+        await _activityLog.LogAsync("Language", model.Id, model.Name, ActivityType.Create, "Yeni dil eklendi");
+
         TempData["SuccessMessage"] = $"'{model.Name}' dili eklendi.";
         return RedirectToAction(nameof(Index));
     }
@@ -147,6 +152,8 @@ public class LanguageController : Controller
 
         await _context.SaveChangesAsync();
 
+        await _activityLog.LogAsync("Language", language.Id, language.Name, ActivityType.Update, "Dil güncellendi");
+
         TempData["SuccessMessage"] = $"'{language.Name}' dili güncellendi.";
         return RedirectToAction(nameof(Index));
     }
@@ -172,10 +179,14 @@ public class LanguageController : Controller
             return RedirectToAction(nameof(Index));
         }
 
+        var languageName = language.Name;
+        var languageId = language.Id;
         _context.Languages.Remove(language);
         await _context.SaveChangesAsync();
 
-        TempData["SuccessMessage"] = $"'{language.Name}' dili silindi.";
+        await _activityLog.LogAsync("Language", languageId, languageName, ActivityType.Delete, "Dil silindi");
+
+        TempData["SuccessMessage"] = $"'{languageName}' dili silindi.";
         return RedirectToAction(nameof(Index));
     }
 

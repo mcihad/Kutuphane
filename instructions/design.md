@@ -258,6 +258,10 @@ npm install @fortawesome/fontawesome-free
 
 ## 🎨 Renk Paleti
 
+> [!CAUTION]
+> **Mor renk (purple) kullanımı kesinlikle yasaktır!** 
+> Mor yerine alternatif renkler: `teal`, `cyan`, `indigo`, `emerald`
+
 ### Ana Renkler
 
 | Renk | Light Mode | Dark Mode | Kullanım |
@@ -351,6 +355,8 @@ document.addEventListener('DOMContentLoaded', () => {
 5. ❌ JavaScript yerine TypeScript dışı kod yazmak
 6. ❌ Mobil tasarımı göz ardı etmek
 7. ❌ Dark mode desteğini unutmak
+8. ❌ Mor renk (purple) kullanmak
+9. ❌ Aşırı border-radius kullanmak (form elemanları max `rounded-md`, kartlar max `rounded-lg`)
 
 ---
 

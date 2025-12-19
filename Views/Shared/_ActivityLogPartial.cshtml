@@ -1,0 +1,66 @@
+@model List<Kutuphane.Models.ActivityLog>
+
+@if (Model.Any())
+{
+    <div class="bg-bg-primary rounded-lg border border-border overflow-hidden">
+        <div class="px-4 py-3 border-b border-border">
+            <h3 class="font-semibold text-text-primary flex items-center gap-2">
+                <i class="fa-solid fa-history text-text-muted"></i>
+                Son İşlemler
+            </h3>
+        </div>
+        <div class="divide-y divide-border">
+            @foreach (var log in Model)
+            {
+                <div class="px-4 py-3 flex items-start gap-3">
+                    <!-- Icon -->
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 @GetActionBgClass(log.Action)">
+                        <i class="@GetActionIcon(log.Action) text-white text-xs"></i>
+                    </div>
+
+                    <!-- Content -->
+                    <div class="flex-1 min-w-0">
+                        <div class="text-sm">
+                            <span class="font-medium text-text-primary">@(log.User?.FullName ?? "Sistem")</span>
+                            <span class="text-text-muted">@log.ActionDisplay</span>
+                        </div>
+                        @if (!string.IsNullOrEmpty(log.Description))
+                        {
+                            <p class="text-xs text-text-muted mt-0.5 truncate">@log.Description</p>
+                        }
+                        <span class="text-xs text-text-muted">
+                            @log.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                        </span>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <div class="bg-bg-primary rounded-lg border border-border p-6 text-center">
+        <i class="fa-solid fa-history text-2xl text-text-muted mb-2"></i>
+        <p class="text-sm text-text-muted">Henüz işlem kaydı yok.</p>
+    </div>
+}
+
+@functions {
+    string GetActionBgClass(Kutuphane.Models.ActivityType action) => action switch
+    {
+        Kutuphane.Models.ActivityType.Create => "bg-green-500",
+        Kutuphane.Models.ActivityType.Update => "bg-blue-500",
+        Kutuphane.Models.ActivityType.Delete => "bg-red-500",
+        Kutuphane.Models.ActivityType.View => "bg-gray-500",
+        _ => "bg-gray-500"
+    };
+
+    string GetActionIcon(Kutuphane.Models.ActivityType action) => action switch
+    {
+        Kutuphane.Models.ActivityType.Create => "fa-solid fa-plus",
+        Kutuphane.Models.ActivityType.Update => "fa-solid fa-pen",
+        Kutuphane.Models.ActivityType.Delete => "fa-solid fa-trash",
+        Kutuphane.Models.ActivityType.View => "fa-solid fa-eye",
+        _ => "fa-solid fa-circle"
+    };
+}

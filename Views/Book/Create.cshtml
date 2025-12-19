@@ -1,126 +1,160 @@
 @model Kutuphane.Models.ViewModels.BookFormViewModel
 @{
-    ViewData["Title"] = Model.Id == 0 ? "Yeni Kitap" : "Kitap Düzenle";
-    var isEdit = Model.Id != 0;
+    ViewData["Title"] = "Yeni Kitap";
     var categories = ViewBag.Categories as List<SelectListItem> ?? new();
     var bindingTypes = ViewBag.BindingTypes as List<SelectListItem> ?? new();
     var languagesList = ViewBag.Languages as List<SelectListItem> ?? new();
-    var editions = ViewBag.Editions as List<Kutuphane.Models.ViewModels.BookEditionViewModel> ?? new();
+    var libraries = ViewBag.Libraries as List<SelectListItem> ?? new();
 }
 
-<div class="max-w-5xl mx-auto py-6 px-4">
+<div class="py-6 px-4">
+    @{
+        var pageIsEdit = Model.Id > 0;
+        var pageTitle = pageIsEdit ? "Kitap Düzenle" : "Yeni Kitap Ekle";
+    }
     <!-- Header -->
-    <div class="mb-4 flex items-center justify-between">
-        <div>
-            <nav class="flex items-center gap-2 text-sm text-text-muted mb-1">
-                <a href="@Url.Action("Index")" class="hover:text-accent"><i class="fa-solid fa-book mr-1"></i>Kitaplar</a>
-                <i class="fa-solid fa-chevron-right text-xs"></i>
-                <span class="text-text-primary">@(isEdit ? Model.Title : "Yeni")</span>
-            </nav>
-            <h1 class="text-2xl font-bold text-text-primary">@(isEdit ? "Kitap Düzenle" : "Yeni Kitap Ekle")</h1>
-        </div>
-        <div class="flex gap-2">
-            <a href="@Url.Action("Index")" class="px-4 py-2 rounded-lg text-sm text-text-muted hover:text-text-primary bg-bg-secondary border border-border">Vazgeç</a>
-            <button type="submit" form="bookForm" class="px-5 py-2 rounded-lg text-sm font-medium text-white bg-accent hover:bg-accent-hover flex items-center gap-2">
-                <i class="fa-solid fa-save"></i>Kaydet
-            </button>
+    <div class="mb-6">
+        <nav class="flex items-center gap-2 text-sm text-text-muted mb-2">
+            <a href="@Url.Action("Index")" class="hover:text-accent"><i class="fa-solid fa-book mr-1"></i>Kitaplar</a>
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+            <span class="text-text-primary">@(pageIsEdit ? Model.Title : "Yeni Kitap")</span>
+        </nav>
+        <h1 class="text-2xl font-bold text-text-primary">@pageTitle</h1>
+    </div>
+
+    <!-- Wizard Steps -->
+    <div class="mb-8">
+        <div class="flex items-center justify-between relative">
+            <!-- Progress Line -->
+            <div class="absolute top-5 left-0 right-0 h-0.5 bg-border"></div>
+            <div id="progress-line" class="absolute top-5 left-0 h-0.5 bg-accent transition-all duration-300" style="width: 0%"></div>
+            
+            <!-- Step 1 -->
+            <div class="relative flex flex-col items-center z-10">
+                <div id="step-indicator-1" class="w-10 h-10 rounded-full bg-accent text-white flex items-center justify-center font-semibold text-sm shadow-lg shadow-accent/30">
+                    <i class="fa-solid fa-feather-pointed"></i>
+                </div>
+                <span class="mt-2 text-sm font-medium text-text-primary">Temel Bilgiler</span>
+            </div>
+            
+            <!-- Step 2 -->
+            <div class="relative flex flex-col items-center z-10">
+                <div id="step-indicator-2" class="w-10 h-10 rounded-full bg-bg-tertiary text-text-muted flex items-center justify-center font-semibold text-sm border-2 border-border">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+                <span class="mt-2 text-sm font-medium text-text-muted">Basım Bilgileri</span>
+            </div>
+            
+            <!-- Step 3 -->
+            <div class="relative flex flex-col items-center z-10">
+                <div id="step-indicator-3" class="w-10 h-10 rounded-full bg-bg-tertiary text-text-muted flex items-center justify-center font-semibold text-sm border-2 border-border">
+                    <i class="fa-solid fa-copy"></i>
+                </div>
+                <span class="mt-2 text-sm font-medium text-text-muted">Kopya Bilgileri</span>
+            </div>
         </div>
     </div>
 
-    @if (isEdit)
-    {
-        <!-- TABS for Edit Mode -->
-        <div class="flex border-b border-border mb-4">
-            <button type="button" onclick="showTab('eser')" id="tab-eser" class="tab-btn px-4 py-2 text-sm font-medium border-b-2 border-accent text-accent">
-                <i class="fa-solid fa-feather-pointed mr-1"></i>Eser Bilgileri
-            </button>
-            <button type="button" onclick="showTab('basimlar')" id="tab-basimlar" class="tab-btn px-4 py-2 text-sm font-medium border-b-2 border-transparent text-text-muted hover:text-text-primary">
-                <i class="fa-solid fa-layer-group mr-1"></i>Basımlar (@editions.Count)
-            </button>
-        </div>
+    @{
+        var isEdit = Model.Id > 0;
+        var formAction = isEdit ? "Edit" : "Create";
     }
+    <form asp-action="@formAction" asp-route-id="@(isEdit ? Model.Id : null)" method="post" id="bookWizardForm">
+        <input type="hidden" asp-for="Id" />
+        @Html.AntiForgeryToken()
 
-    <!-- TAB 1: ESER BİLGİLERİ -->
-    <div id="panel-eser" class="tab-panel">
-        <form asp-action="@(isEdit ? "Edit" : "Create")" method="post" id="bookForm" class="space-y-4">
-            @Html.AntiForgeryToken()
-            @if (isEdit) { <input type="hidden" asp-for="Id" /> }
-
-            <!-- ESER BİLGİLERİ -->
-            <div class="bg-bg-primary rounded-xl border border-border p-4">
-                <div class="flex items-center gap-2 mb-4 text-sm font-semibold text-text-muted uppercase tracking-wide">
-                    <i class="fa-solid fa-feather-pointed text-accent"></i>Eser Bilgileri
-                    <span class="text-xs font-normal text-text-muted ml-2">(Tüm basımlarda ortak)</span>
+        <!-- STEP 1: TEMEL BİLGİLER -->
+        <div id="step-1" class="step-panel">
+            <div class="bg-bg-primary rounded-lg border border-border p-6 shadow-sm">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-md bg-accent/10 flex items-center justify-center">
+                        <i class="fa-solid fa-feather-pointed text-accent"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-semibold text-text-primary">Eser Bilgileri</h2>
+                        <p class="text-sm text-text-muted">Kitabın temel bilgilerini girin</p>
+                    </div>
                 </div>
-                
-                <div class="grid grid-cols-12 gap-3">
+
+                <div class="grid grid-cols-12 gap-4">
                     <!-- Başlık - Full Width -->
                     <div class="col-span-12">
-                        <input asp-for="Title" required placeholder="Eser Adı *"
-                               class="w-full px-3 py-2.5 rounded-lg border border-border bg-bg-secondary text-text-primary text-lg font-medium placeholder-text-muted focus:ring-2 focus:ring-accent focus:border-transparent" />
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">Kitap Başlığı <span class="text-danger">*</span></label>
+                        <input asp-for="Title" required placeholder="Örn: Suç ve Ceza"
+                               class="w-full px-4 py-3 rounded-md border border-border bg-bg-secondary text-text-primary text-lg font-medium placeholder-text-muted focus:border-accent focus:outline-none transition-all" />
                     </div>
 
-                    <!-- Alt Başlık & Orijinal -->
+                    <!-- Alt Başlık | Orijinal Başlık (2-up) -->
                     <div class="col-span-6">
-                        <input asp-for="Subtitle" placeholder="Alt Başlık"
-                               class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">Alt Başlık</label>
+                        <input asp-for="Subtitle" placeholder="Alt başlık (varsa)"
+                               class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:border-accent focus:outline-none transition-all" />
                     </div>
                     <div class="col-span-6">
-                        <input asp-for="OriginalTitle" placeholder="Orijinal Başlık (çeviri ise)"
-                               class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">Orijinal Başlık</label>
+                        <input asp-for="OriginalTitle" placeholder="Çeviri ise orijinal başlık"
+                               class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:border-accent focus:outline-none transition-all" />
                     </div>
 
-                    <!-- Yazarlar -->
+                    <!-- Yazarlar | Kategoriler (2-up) -->
                     <div class="col-span-6">
-                        <div class="border border-border rounded-lg p-3 bg-bg-secondary/30 h-full">
-                            <div class="flex items-center justify-between mb-2">
-                                <span class="text-xs font-medium text-text-muted"><i class="fa-solid fa-pen-nib text-accent mr-1"></i>Yazarlar</span>
-                                <button type="button" id="addAuthorBtn" class="text-xs text-accent hover:text-accent-hover font-medium">+ Ekle</button>
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">
+                            <i class="fa-solid fa-pen-nib text-accent mr-1"></i>Yazarlar
+                        </label>
+                        <div class="border border-border rounded-md p-4 bg-bg-secondary/50 min-h-[120px]">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs text-text-muted">Yazarları ekleyin</span>
+                                <button type="button" id="addAuthorBtn" class="text-xs text-accent hover:text-accent-hover font-medium flex items-center gap-1">
+                                    <i class="fa-solid fa-plus"></i> Yazar Ekle
+                                </button>
                             </div>
-                            <div id="authorsContainer"
-                                 data-author-list
-                                 data-add-button="addAuthorBtn"
-                                 class="min-h-[60px] max-h-[120px] overflow-y-auto"
+                            <div id="authorsContainer" data-author-list data-add-button="addAuthorBtn" class="space-y-2 max-h-[150px] overflow-y-auto"
                                  @if (Model.Authors.Any()) {
-                                     var authorsJson = Model.Authors.Select(a => new { 
-                                         id = a.AuthorId, 
-                                         name = a.AuthorName ?? "İsimsiz", 
-                                         role = a.Role ?? "Yazar", 
-                                         order = a.Order 
-                                     });
+                                     var authorsJson = Model.Authors.Select(a => new { id = a.AuthorId, name = a.AuthorName ?? "İsimsiz", role = a.Role ?? "Yazar", order = a.Order });
                                      <text>data-initial='@Html.Raw(System.Text.Json.JsonSerializer.Serialize(authorsJson))'</text>
                                  }>
                             </div>
                         </div>
                     </div>
-
-                    <!-- Kategoriler -->
                     <div class="col-span-6">
-                        <div class="border border-border rounded-lg p-3 bg-bg-secondary/30 h-full">
-                            <span class="text-xs font-medium text-text-muted block mb-2"><i class="fa-solid fa-tags text-accent mr-1"></i>Kategoriler</span>
-                            <div class="max-h-[120px] overflow-y-auto space-y-0.5">
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">
+                            <i class="fa-solid fa-tags text-accent mr-1"></i>Kategoriler
+                        </label>
+                        <div class="border border-border rounded-md bg-bg-secondary/50">
+                            <!-- Search -->
+                            <div class="p-2 border-b border-border">
+                                <div class="relative">
+                                    <i class="fa-solid fa-search absolute left-2.5 top-1/2 -translate-y-1/2 text-text-muted text-xs"></i>
+                                    <input type="text" id="categorySearch" placeholder="Kategori ara..."
+                                           class="w-full pl-8 pr-3 py-1.5 rounded border border-border bg-bg-primary text-text-primary text-sm placeholder-text-muted focus:border-accent focus:outline-none" />
+                                </div>
+                            </div>
+                            <!-- Tree -->
+                            <div id="categoryTree" class="p-2 max-h-[180px] overflow-y-auto space-y-0.5">
                                 @foreach (var cat in categories)
                                 {
                                     var isSelected = Model.CategoryIds.Contains(int.Parse(cat.Value));
                                     var isPrimary = Model.PrimaryCategoryId?.ToString() == cat.Value;
-                                    <label class="flex items-center gap-2 p-1 rounded hover:bg-bg-secondary cursor-pointer">
-                                        <input type="checkbox" name="CategoryIds" value="@cat.Value" class="w-3.5 h-3.5 rounded border-border text-accent" @(isSelected ? "checked" : "") />
-                                        <span class="flex-1 text-xs text-text-primary truncate">@cat.Text</span>
-                                        <input type="radio" name="PrimaryCategoryId" value="@cat.Value" class="w-3 h-3 text-amber-500" @(isPrimary ? "checked" : "") />
+                                    var indent = cat.Text.StartsWith("—") ? "pl-4" : cat.Text.StartsWith("——") ? "pl-8" : "";
+                                    var displayText = cat.Text.TrimStart('—', ' ');
+                                    <label class="category-item flex items-center gap-2 px-2 py-1.5 rounded hover:bg-bg-secondary cursor-pointer transition-colors @indent" data-name="@displayText.ToLower()">
+                                        <input type="checkbox" name="CategoryIds" value="@cat.Value" class="w-3.5 h-3.5 rounded-sm border-border text-accent focus:ring-0" @(isSelected ? "checked" : "") />
+                                        <span class="flex-1 text-sm text-text-primary truncate">@displayText</span>
+                                        <input type="radio" name="PrimaryCategoryId" value="@cat.Value" class="w-3.5 h-3.5 text-amber-500 focus:ring-0" @(isPrimary ? "checked" : "") title="Ana kategori" />
                                     </label>
                                 }
                             </div>
                         </div>
                     </div>
 
-                    <!-- Orijinal Dil, İlk Yayın, Seri -->
-                    <div class="col-span-3 relative z-20">
-                        <label class="block text-xs text-text-muted mb-1">Orijinal Dil</label>
+                    <!-- Orijinal Dil | İlk Yayın Yılı (2-up) -->
+                    <div class="col-span-6 relative z-20">
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">Orijinal Dil</label>
                         <div data-dynamic-select
                              data-search-url="/Language/GetSelectList"
                              data-quick-add-url="/Language/QuickCreate"
                              data-name="OriginalLanguageId"
-                             data-placeholder="Dil..."
+                             data-placeholder="Dil seçin..."
                              data-allow-add
                              data-min-chars="2"
                              @if (Model.OriginalLanguageId.HasValue) {
@@ -129,186 +163,407 @@
                              }>
                         </div>
                     </div>
-                    <div class="col-span-2">
-                        <label class="block text-xs text-text-muted mb-1">İlk Yayın Yılı</label>
-                        <input asp-for="FirstPublishedYear" type="number" placeholder="1866"
-                               class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
-                    </div>
-                    <div class="col-span-4">
-                        <label class="block text-xs text-text-muted mb-1">Seri</label>
-                        <div class="flex gap-2">
-                            <input asp-for="SeriesName" placeholder="Seri adı"
-                                   class="flex-1 px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
-                            <input asp-for="SeriesOrder" type="number" placeholder="#" class="w-14 px-2 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm text-center focus:ring-2 focus:ring-accent" />
-                        </div>
-                    </div>
-                    <div class="col-span-3">
-                        <label class="block text-xs text-text-muted mb-1">Açıklama & Diğer</label>
-                        <div class="flex gap-2">
-                            <input asp-for="Keywords" placeholder="Anahtar kelimeler"
-                                   class="flex-1 px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
-                            <label class="flex items-center gap-1 px-3 py-2 rounded-lg border border-border bg-bg-secondary cursor-pointer">
-                                <input asp-for="IsActive" type="checkbox" class="w-4 h-4 rounded border-border text-accent" />
-                                <span class="text-xs text-text-muted">Aktif</span>
-                            </label>
-                        </div>
+                    <div class="col-span-6">
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">İlk Yayın Yılı</label>
+                        <input asp-for="FirstPublishedYear" type="number" placeholder="Örn: 1866"
+                               class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:border-accent focus:outline-none transition-all" />
                     </div>
 
-                    <!-- Açıklama & Kapak -->
-                    <div class="col-span-8">
-                        <textarea asp-for="Description" rows="2" placeholder="Açıklama (opsiyonel)"
-                                  class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm resize-none focus:ring-2 focus:ring-accent"></textarea>
+                    <!-- Seri Adı | Seri Sırası (2-up) -->
+                    <div class="col-span-6">
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">Seri Adı</label>
+                        <input asp-for="SeriesName" placeholder="Seri adı (varsa)"
+                               class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:border-accent focus:outline-none transition-all" />
                     </div>
-                    <div class="col-span-4">
-                        <input asp-for="CoverImageUrl" placeholder="Kapak URL"
-                               class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
+                    <div class="col-span-6">
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">Seri Sırası</label>
+                        <input asp-for="SeriesOrder" type="number" placeholder="Seri içindeki sırası"
+                               class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:border-accent focus:outline-none transition-all" />
+                    </div>
+
+                    <!-- Açıklama - Full Width -->
+                    <div class="col-span-12">
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">Açıklama</label>
+                        <textarea asp-for="Description" rows="3" placeholder="Kitap hakkında kısa açıklama..."
+                                  class="w-full px-4 py-3 rounded-md border border-border bg-bg-secondary text-text-primary placeholder-text-muted resize-none focus:border-accent focus:outline-none transition-all"></textarea>
+                    </div>
+
+                    <!-- Anahtar Kelimeler | Kapak URL (2-up) -->
+                    <div class="col-span-6">
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">Anahtar Kelimeler</label>
+                        <input asp-for="Keywords" placeholder="Virgülle ayırarak yazın"
+                               class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:border-accent focus:outline-none transition-all" />
+                    </div>
+                    <div class="col-span-6">
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">Kapak Resmi URL</label>
+                        <input asp-for="CoverImageUrl" placeholder="https://..."
+                               class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:border-accent focus:outline-none transition-all" />
                     </div>
                 </div>
             </div>
+        </div>
 
-            <!-- İLK BASIM (Sadece Yeni Kitap) -->
-            @if (!isEdit)
-            {
-                <div class="bg-bg-primary rounded-xl border-2 border-dashed border-emerald-500/40 p-4">
-                    <div class="flex items-center gap-2 mb-4 text-sm font-semibold text-emerald-600 uppercase tracking-wide">
-                        <i class="fa-solid fa-layer-group"></i>İlk Basım Bilgileri
-                        <span class="text-xs font-normal text-text-muted ml-2">(Bu basıma özel)</span>
+        <!-- STEP 2: BASIM BİLGİLERİ -->
+        <div id="step-2" class="step-panel hidden">
+            <div class="bg-bg-primary rounded-lg border-2 border-dashed border-emerald-500/40 p-6 shadow-sm">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-md bg-emerald-500/10 flex items-center justify-center">
+                        <i class="fa-solid fa-layer-group text-emerald-600"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-semibold text-text-primary">İlk Basım Bilgileri</h2>
+                        <p class="text-sm text-text-muted">Bu basıma özel bilgileri girin</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-12 gap-4">
+                    <!-- Yayınevi | Çevirmenler (2-up) -->
+                    <div class="col-span-6 relative z-20">
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">Yayınevi</label>
+                        <div data-dynamic-select
+                             data-search-url="/Publisher/GetSelectList"
+                             data-quick-add-url="/Publisher/QuickCreate"
+                             data-name="FirstEdition.PublisherId"
+                             data-placeholder="Yayınevi seçin..."
+                             data-allow-add
+                             data-min-chars="2">
+                        </div>
+                    </div>
+                    <div class="col-span-6 relative z-30">
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">Çevirmenler</label>
+                        <div data-dynamic-select
+                             data-search-url="/Author/GetSelectList"
+                             data-quick-add-url="/Author/QuickCreate"
+                             data-name="FirstEdition.TranslatorIds"
+                             data-placeholder="Çevirmen seçin..."
+                             data-multiple
+                             data-allow-add
+                             data-min-chars="2">
+                        </div>
                     </div>
 
-                    <div class="grid grid-cols-12 gap-3">
-                        <!-- Yayınevi & Çevirmenler -->
-                        <div class="col-span-6 relative z-20">
-                            <label class="block text-xs text-text-muted mb-1">Yayınevi</label>
-                            <div data-dynamic-select
-                                 data-search-url="/Publisher/GetSelectList"
-                                 data-quick-add-url="/Publisher/QuickCreate"
-                                 data-name="FirstEdition.PublisherId"
-                                 data-placeholder="Yayınevi..."
-                                 data-allow-add
-                                 data-min-chars="2">
-                            </div>
-                        </div>
-                        <div class="col-span-6 relative z-10">
-                            <label class="block text-xs text-text-muted mb-1">Çevirmenler</label>
-                            <div data-dynamic-select
-                                 data-search-url="/Author/GetSelectList"
-                                 data-quick-add-url="/Author/QuickCreate"
-                                 data-name="FirstEdition.TranslatorIds"
-                                 data-placeholder="Çevirmen..."
-                                 data-multiple
-                                 data-allow-add
-                                 data-min-chars="2">
-                            </div>
-                        </div>
+                    <!-- ISBN-13 | ISBN-10 | Barkod (3-up) -->
+                    <div class="col-span-4">
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">ISBN-13</label>
+                        <input name="FirstEdition.Isbn13" placeholder="978-..."
+                               class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:border-accent focus:outline-none transition-all" />
+                    </div>
+                    <div class="col-span-4">
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">ISBN-10</label>
+                        <input name="FirstEdition.Isbn10" placeholder="ISBN-10"
+                               class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:border-accent focus:outline-none transition-all" />
+                    </div>
+                    <div class="col-span-4">
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">Barkod</label>
+                        <input name="FirstEdition.Barcode" placeholder="Barkod numarası"
+                               class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:border-accent focus:outline-none transition-all" />
+                    </div>
 
-                        <!-- ISBN, Sayfa, Yıl, Dil, Cilt -->
-                        <div class="col-span-3">
-                            <input name="FirstEdition.Isbn13" placeholder="ISBN-13"
-                                   class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
+                    <!-- Sayfa | Yayın Yılı | Dil (3-up) -->
+                    <div class="col-span-4">
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">Sayfa Sayısı</label>
+                        <input name="FirstEdition.PageCount" type="number" placeholder="500"
+                               class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:border-accent focus:outline-none transition-all" />
+                    </div>
+                    <div class="col-span-4">
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">Basım Yılı</label>
+                        <input name="FirstEdition.PublishedYear" type="number" placeholder="2024"
+                               class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:border-accent focus:outline-none transition-all" />
+                    </div>
+                    <div class="col-span-4 relative z-10">
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">Basım Dili</label>
+                        <div data-dynamic-select
+                             data-search-url="/Language/GetSelectList"
+                             data-name="FirstEdition.LanguageId"
+                             data-placeholder="Dil seçin..."
+                             data-min-chars="2">
                         </div>
-                        <div class="col-span-2">
-                            <input name="FirstEdition.PageCount" type="number" placeholder="Sayfa"
-                                   class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
-                        </div>
-                        <div class="col-span-2">
-                            <input name="FirstEdition.PublishedYear" type="number" placeholder="Basım Yılı"
-                                   class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent" />
-                        </div>
-                        <div class="col-span-3 relative z-10">
-                            <div data-dynamic-select
-                                 data-search-url="/Language/GetSelectList"
-                                 data-name="FirstEdition.LanguageId"
-                                 data-placeholder="Basım Dili..."
-                                 data-min-chars="2">
-                            </div>
-                        </div>
-                        <div class="col-span-2">
-                            <select name="FirstEdition.BindingType" class="w-full px-3 py-2 rounded-lg border border-border bg-bg-secondary text-text-primary text-sm focus:ring-2 focus:ring-accent">
-                                <option value="">Cilt</option>
-                                @foreach (var bt in bindingTypes) { <option value="@bt.Value">@bt.Text</option> }
+                    </div>
+
+                    <!-- Cilt Tipi | Boyut | Ağırlık (3-up) -->
+                    <div class="col-span-4">
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">Cilt Tipi</label>
+                        <select name="FirstEdition.BindingType" class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary focus:border-accent focus:outline-none transition-all">
+                            <option value="">Seçin...</option>
+                            @foreach (var bt in bindingTypes) { <option value="@bt.Value">@bt.Text</option> }
+                        </select>
+                    </div>
+                    <div class="col-span-4">
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">Boyut</label>
+                        <input name="FirstEdition.Dimensions" placeholder="13.5 x 21 cm"
+                               class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:border-accent focus:outline-none transition-all" />
+                    </div>
+                    <div class="col-span-4">
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">Ağırlık (g)</label>
+                        <input name="FirstEdition.WeightGrams" type="number" placeholder="350"
+                               class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:border-accent focus:outline-none transition-all" />
+                    </div>
+
+                    <!-- Fiyat | Kapak URL (2-up) -->
+                    <div class="col-span-6">
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">Fiyat</label>
+                        <div class="flex gap-2">
+                            <input name="FirstEdition.Price" type="number" step="0.01" placeholder="0.00"
+                                   class="flex-1 px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:border-accent focus:outline-none transition-all" />
+                            <select name="FirstEdition.Currency" class="w-24 px-3 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary focus:border-accent focus:outline-none transition-all">
+                                <option value="TRY">TRY</option>
+                                <option value="USD">USD</option>
+                                <option value="EUR">EUR</option>
                             </select>
                         </div>
                     </div>
-                </div>
-            }
-        </form>
-    </div>
-
-    <!-- TAB 2: BASIMLAR (Edit Mode Only) -->
-    @if (isEdit)
-    {
-        <div id="panel-basimlar" class="tab-panel hidden">
-            <div class="bg-bg-primary rounded-xl border border-border p-4">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-sm font-semibold text-text-muted uppercase tracking-wide flex items-center gap-2">
-                        <i class="fa-solid fa-layer-group text-emerald-600"></i>Basımlar / Editions
-                    </h3>
-                    <a href="@Url.Action("CreateEdition", new { bookId = Model.Id })" class="px-4 py-2 rounded-lg text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 flex items-center gap-2">
-                        <i class="fa-solid fa-plus"></i>Yeni Basım Ekle
-                    </a>
-                </div>
-
-                @if (editions.Any())
-                {
-                    <div class="space-y-3">
-                        @foreach (var ed in editions)
-                        {
-                            <div class="flex items-center gap-4 p-4 rounded-xl border border-border bg-bg-secondary/50 hover:bg-bg-secondary transition-colors">
-                                <div class="w-12 h-12 rounded-lg bg-emerald-500/10 flex items-center justify-center">
-                                    <i class="fa-solid fa-book text-emerald-600 text-lg"></i>
-                                </div>
-                                <div class="flex-1 min-w-0">
-                                    <div class="flex items-center gap-2">
-                                        <span class="font-medium text-text-primary">@(ed.PublisherName ?? "Yayınevi Belirtilmemiş")</span>
-                                        @if (ed.PublishedYear.HasValue)
-                                        {
-                                            <span class="text-xs bg-bg-tertiary px-2 py-0.5 rounded text-text-muted">@ed.PublishedYear</span>
-                                        }
-                                    </div>
-                                    <div class="text-xs text-text-muted mt-1">
-                                        @(ed.Isbn13 ?? ed.Isbn10 ?? "ISBN Yok") · @(ed.PageCount?.ToString() ?? "?") sayfa · @(ed.LanguageName ?? "Dil Belirtilmemiş")
-                                    </div>
-                                </div>
-                                <div class="flex items-center gap-2">
-                                    <span class="text-xs bg-accent/10 text-accent px-2 py-1 rounded-full">@ed.CopyCount kopya</span>
-                                    <a href="@Url.Action("EditEdition", new { id = ed.Id })" class="p-2 rounded-lg hover:bg-bg-tertiary text-text-muted hover:text-accent transition-colors" title="Düzenle">
-                                        <i class="fa-solid fa-pen"></i>
-                                    </a>
-                                    <button type="button" onclick="generateQR(@ed.Id)" class="p-2 rounded-lg hover:bg-bg-tertiary text-text-muted hover:text-accent transition-colors" title="QR Kodu">
-                                        <i class="fa-solid fa-qrcode"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        }
+                    <div class="col-span-6">
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">Kapak URL (Bu Basım)</label>
+                        <input name="FirstEdition.CoverImageUrl" placeholder="https://..."
+                               class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:border-accent focus:outline-none transition-all" />
                     </div>
-                }
-                else
-                {
-                    <div class="text-center py-12 text-text-muted">
-                        <i class="fa-solid fa-layer-group text-4xl opacity-30 mb-3"></i>
-                        <p class="font-medium">Henüz basım eklenmemiş</p>
-                        <p class="text-sm mt-1">İlk basımı eklemek için yukarıdaki butonu kullanın</p>
-                    </div>
-                }
+                </div>
             </div>
         </div>
-    }
+
+        <!-- STEP 3: KOPYA BİLGİLERİ -->
+        <div id="step-3" class="step-panel hidden">
+            <div class="bg-bg-primary rounded-lg border-2 border-dashed border-blue-500/40 p-6 shadow-sm">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-md bg-blue-500/10 flex items-center justify-center">
+                            <i class="fa-solid fa-copy text-blue-600"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-semibold text-text-primary">İlk Kopya Bilgileri</h2>
+                            <p class="text-sm text-text-muted">Fiziksel kopya bilgilerini girin (opsiyonel)</p>
+                        </div>
+                    </div>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="skipCopy" class="w-4 h-4 rounded border-border text-accent focus:ring-accent" />
+                        <span class="text-sm text-text-muted">Kopya eklemeyi atla</span>
+                    </label>
+                </div>
+
+                <div id="copyFields" class="grid grid-cols-12 gap-4">
+                    <!-- Kütüphane | Demirbaş No (2-up) -->
+                    <div class="col-span-6">
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">Kütüphane <span class="text-danger">*</span></label>
+                        <select name="FirstCopy.LibraryId" id="copyLibrary" class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary focus:border-accent focus:outline-none transition-all">
+                            <option value="">Seçin...</option>
+                            @foreach (var lib in libraries) { <option value="@lib.Value">@lib.Text</option> }
+                        </select>
+                    </div>
+                    <div class="col-span-6">
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">Demirbaş Numarası</label>
+                        <input name="FirstCopy.InventoryNumber" placeholder="DMB-001"
+                               class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:border-accent focus:outline-none transition-all" />
+                    </div>
+
+                    <!-- Barkod | Kat | Bölüm | Raf (4-up = col-span-3) -->
+                    <div class="col-span-3">
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">Barkod</label>
+                        <input name="FirstCopy.Barcode" placeholder="Barkod"
+                               class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:border-accent focus:outline-none transition-all" />
+                    </div>
+                    <div class="col-span-3">
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">Kat</label>
+                        <input name="FirstCopy.ShelfFloor" placeholder="1"
+                               class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:border-accent focus:outline-none transition-all" />
+                    </div>
+                    <div class="col-span-3">
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">Bölüm</label>
+                        <input name="FirstCopy.ShelfSection" placeholder="A"
+                               class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:border-accent focus:outline-none transition-all" />
+                    </div>
+                    <div class="col-span-3">
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">Raf</label>
+                        <input name="FirstCopy.ShelfNumber" placeholder="12"
+                               class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:border-accent focus:outline-none transition-all" />
+                    </div>
+
+                    <!-- Durum | Fiziksel Durum (2-up) -->
+                    <div class="col-span-6">
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">Durum</label>
+                        <select name="FirstCopy.Status" class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary focus:border-accent focus:outline-none transition-all">
+                            <option value="0">Mevcut</option>
+                            <option value="1">Ödünç Verildi</option>
+                            <option value="2">Rezerve</option>
+                            <option value="3">Bakımda</option>
+                        </select>
+                    </div>
+                    <div class="col-span-6">
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">Fiziksel Durum</label>
+                        <select name="FirstCopy.Condition" class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary focus:border-accent focus:outline-none transition-all">
+                            <option value="0">Mükemmel</option>
+                            <option value="1">Çok İyi</option>
+                            <option value="2" selected>İyi</option>
+                            <option value="3">Orta</option>
+                            <option value="4">Kötü</option>
+                        </select>
+                    </div>
+
+                    <!-- Edinme Türü | Tarih | Fiyat (3-up) -->
+                    <div class="col-span-4">
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">Edinme Türü</label>
+                        <select name="FirstCopy.AcquisitionType" class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary focus:border-accent focus:outline-none transition-all">
+                            <option value="0">Satın Alma</option>
+                            <option value="1">Bağış</option>
+                            <option value="2">Değişim</option>
+                            <option value="3">Devir</option>
+                        </select>
+                    </div>
+                    <div class="col-span-4">
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">Edinme Tarihi</label>
+                        <input name="FirstCopy.AcquisitionDate" type="date"
+                               class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary focus:border-accent focus:outline-none transition-all" />
+                    </div>
+                    <div class="col-span-4">
+                        <label class="block text-sm font-medium text-text-primary mb-1.5">Edinme Fiyatı</label>
+                        <input name="FirstCopy.AcquisitionPrice" type="number" step="0.01" placeholder="0.00"
+                               class="w-full px-4 py-2.5 rounded-md border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:border-accent focus:outline-none transition-all" />
+                    </div>
+
+                    <!-- Seçenekler -->
+                    <div class="col-span-12">
+                        <div class="flex flex-wrap gap-6 pt-2">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" name="FirstCopy.IsLoanable" value="true" checked class="w-4 h-4 rounded border-border text-accent focus:ring-accent" />
+                                <span class="text-sm text-text-primary">Ödünç Verilebilir</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" name="FirstCopy.IsReference" value="true" class="w-4 h-4 rounded border-border text-accent focus:ring-accent" />
+                                <span class="text-sm text-text-primary">Referans Kitabı</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" name="FirstCopy.IsActive" value="true" checked class="w-4 h-4 rounded border-border text-accent focus:ring-accent" />
+                                <span class="text-sm text-text-primary">Aktif</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hidden field for skip copy -->
+        <input type="hidden" name="SkipCopy" id="skipCopyHidden" value="false" />
+
+        <!-- Navigation Buttons -->
+        <div class="flex items-center justify-between mt-6">
+            <button type="button" id="prevBtn" onclick="prevStep()" class="hidden px-6 py-2.5 rounded-md text-sm font-medium text-text-primary bg-bg-secondary border border-border hover:bg-bg-tertiary transition-all flex items-center gap-2">
+                <i class="fa-solid fa-arrow-left"></i> Geri
+            </button>
+            <div class="flex-1"></div>
+            <div class="flex gap-3">
+                <a href="@Url.Action("Index")" class="px-6 py-2.5 rounded-md text-sm font-medium text-text-muted hover:text-text-primary bg-bg-secondary border border-border hover:bg-bg-tertiary transition-all">
+                    Vazgeç
+                </a>
+                <button type="button" id="nextBtn" onclick="nextStep()" class="px-6 py-2.5 rounded-md text-sm font-medium text-white bg-accent hover:bg-accent-hover shadow-lg shadow-accent/30 transition-all flex items-center gap-2">
+                    Devam <i class="fa-solid fa-arrow-right"></i>
+                </button>
+                <button type="submit" id="submitBtn" class="hidden px-6 py-2.5 rounded-md text-sm font-medium text-white bg-success hover:bg-success/90 shadow-lg shadow-success/30 transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-check"></i> Kaydet
+                </button>
+            </div>
+        </div>
+    </form>
 </div>
 
 <script>
-    function showTab(tab) {
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-        document.querySelectorAll('.tab-btn').forEach(b => {
-            b.classList.remove('border-accent', 'text-accent');
-            b.classList.add('border-transparent', 'text-text-muted');
-        });
-        document.getElementById('panel-' + tab)?.classList.remove('hidden');
-        const btn = document.getElementById('tab-' + tab);
-        btn?.classList.add('border-accent', 'text-accent');
-        btn?.classList.remove('border-transparent', 'text-text-muted');
+    let currentStep = 1;
+    const totalSteps = 3;
+
+    function updateWizard() {
+        // Hide all panels
+        document.querySelectorAll('.step-panel').forEach(p => p.classList.add('hidden'));
+        // Show current panel
+        document.getElementById('step-' + currentStep)?.classList.remove('hidden');
+
+        // Update step indicators
+        for (let i = 1; i <= totalSteps; i++) {
+            const indicator = document.getElementById('step-indicator-' + i);
+            const parent = indicator?.parentElement;
+            const label = parent?.querySelector('span');
+            
+            if (i < currentStep) {
+                // Completed
+                indicator.className = 'w-10 h-10 rounded-full bg-success text-white flex items-center justify-center font-semibold text-sm';
+                indicator.innerHTML = '<i class="fa-solid fa-check"></i>';
+                label?.classList.remove('text-text-muted');
+                label?.classList.add('text-text-primary');
+            } else if (i === currentStep) {
+                // Active
+                const icons = ['fa-feather-pointed', 'fa-layer-group', 'fa-copy'];
+                indicator.className = 'w-10 h-10 rounded-full bg-accent text-white flex items-center justify-center font-semibold text-sm shadow-lg shadow-accent/30';
+                indicator.innerHTML = '<i class="fa-solid ' + icons[i-1] + '"></i>';
+                label?.classList.remove('text-text-muted');
+                label?.classList.add('text-text-primary');
+            } else {
+                // Future
+                const icons = ['fa-feather-pointed', 'fa-layer-group', 'fa-copy'];
+                indicator.className = 'w-10 h-10 rounded-full bg-bg-tertiary text-text-muted flex items-center justify-center font-semibold text-sm border-2 border-border';
+                indicator.innerHTML = '<i class="fa-solid ' + icons[i-1] + '"></i>';
+                label?.classList.add('text-text-muted');
+                label?.classList.remove('text-text-primary');
+            }
+        }
+
+        // Update progress line
+        const progress = ((currentStep - 1) / (totalSteps - 1)) * 100;
+        document.getElementById('progress-line').style.width = progress + '%';
+
+        // Update buttons
+        document.getElementById('prevBtn').classList.toggle('hidden', currentStep === 1);
+        document.getElementById('nextBtn').classList.toggle('hidden', currentStep === totalSteps);
+        document.getElementById('submitBtn').classList.toggle('hidden', currentStep !== totalSteps);
     }
 
-    function generateQR(editionId) {
-        window.open('/Book/QRCode/' + editionId, '_blank');
+    function nextStep() {
+        if (currentStep === 1) {
+            // Validate step 1
+            const title = document.querySelector('[name="Title"]');
+            if (!title.value.trim()) {
+                title.focus();
+                title.classList.add('ring-2', 'ring-danger');
+                return;
+            }
+            title.classList.remove('ring-2', 'ring-danger');
+        }
+        
+        if (currentStep < totalSteps) {
+            currentStep++;
+            updateWizard();
+        }
     }
+
+    function prevStep() {
+        if (currentStep > 1) {
+            currentStep--;
+            updateWizard();
+        }
+    }
+
+    // Skip copy checkbox
+    document.getElementById('skipCopy')?.addEventListener('change', function() {
+        const fields = document.getElementById('copyFields');
+        const hidden = document.getElementById('skipCopyHidden');
+        if (this.checked) {
+            fields.classList.add('opacity-50', 'pointer-events-none');
+            hidden.value = 'true';
+        } else {
+            fields.classList.remove('opacity-50', 'pointer-events-none');
+            hidden.value = 'false';
+        }
+    });
+
+    // Category search
+    document.getElementById('categorySearch')?.addEventListener('input', function() {
+        const query = this.value.toLowerCase().trim();
+        document.querySelectorAll('.category-item').forEach(item => {
+            const name = item.dataset.name || '';
+            if (query === '' || name.includes(query)) {
+                item.style.display = '';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+    });
+
+    // Initialize
+    updateWizard();
 </script>

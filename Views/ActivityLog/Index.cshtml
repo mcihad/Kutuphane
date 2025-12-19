@@ -1,0 +1,179 @@
+@model List<Kutuphane.Models.ActivityLog>
+@{
+    ViewData["Title"] = "İşlem Geçmişi";
+    var entityTypes = ViewBag.EntityTypes as List<SelectListItem> ?? new();
+    var page = (int)(ViewBag.Page ?? 1);
+    var totalPages = (int)(ViewBag.TotalPages ?? 1);
+    var totalCount = (int)(ViewBag.TotalCount ?? 0);
+}
+
+<div class="py-6 px-4">
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h1 class="text-2xl font-bold text-text-primary">İşlem Geçmişi</h1>
+            <p class="text-text-muted">Sistemdeki tüm işlemleri görüntüleyin</p>
+        </div>
+        <span class="px-3 py-1.5 bg-bg-secondary rounded-lg text-text-muted text-sm">
+            <i class="fa-solid fa-list mr-1"></i> @totalCount işlem
+        </span>
+    </div>
+
+    <!-- Filters -->
+    <form method="get" class="bg-bg-primary rounded-lg border border-border p-4 mb-5">
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+            <div class="relative">
+                <i class="fa-solid fa-search absolute left-4 top-1/2 -translate-y-1/2 text-text-muted"></i>
+                <input type="text" name="search" value="@ViewBag.Search" placeholder="Ara..."
+                       class="w-full pl-12 pr-4 py-2.5 rounded-lg border border-border bg-bg-secondary text-text-primary placeholder-text-muted focus:border-accent focus:outline-none" />
+            </div>
+            <select name="entityType" class="px-4 py-2.5 rounded-lg border border-border bg-bg-secondary text-text-primary focus:border-accent focus:outline-none">
+                @foreach (var type in entityTypes)
+                {
+                    <option value="@type.Value" selected="@type.Selected">@type.Text</option>
+                }
+            </select>
+            <input type="date" name="fromDate" value="@ViewBag.FromDate" placeholder="Başlangıç"
+                   class="px-4 py-2.5 rounded-lg border border-border bg-bg-secondary text-text-primary focus:border-accent focus:outline-none" />
+            <input type="date" name="toDate" value="@ViewBag.ToDate" placeholder="Bitiş"
+                   class="px-4 py-2.5 rounded-lg border border-border bg-bg-secondary text-text-primary focus:border-accent focus:outline-none" />
+            <button type="submit" class="px-5 py-2.5 bg-accent text-white rounded-lg hover:bg-accent-hover transition-colors font-medium">
+                <i class="fa-solid fa-filter mr-2"></i>Filtrele
+            </button>
+        </div>
+    </form>
+
+    <!-- Activity List -->
+    <div class="bg-bg-primary rounded-lg border border-border overflow-hidden">
+        @if (Model.Any())
+        {
+            <div class="divide-y divide-border">
+                @foreach (var log in Model)
+                {
+                    <div class="p-4 hover:bg-bg-secondary/50 transition-colors">
+                        <div class="flex items-start gap-4">
+                            <!-- Icon -->
+                            <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 @GetActionBgClass(log.Action)">
+                                <i class="@GetActionIcon(log.Action) text-white"></i>
+                            </div>
+
+                            <!-- Content -->
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-medium text-text-primary">@(log.User?.FullName ?? "Bilinmeyen")</span>
+                                    <span class="text-text-muted">@log.ActionDisplay</span>
+                                    <span class="px-2 py-0.5 rounded text-xs font-medium bg-bg-tertiary text-text-secondary">
+                                        @log.EntityTypeDisplay
+                                    </span>
+                                    @if (!string.IsNullOrEmpty(log.EntityName))
+                                    {
+                                        <span class="text-accent font-medium">@log.EntityName</span>
+                                    }
+                                </div>
+
+                                @if (!string.IsNullOrEmpty(log.Description))
+                                {
+                                    <p class="text-sm text-text-muted mt-1">@log.Description</p>
+                                }
+
+                                <div class="flex items-center gap-4 mt-2 text-xs text-text-muted">
+                                    <span><i class="fa-solid fa-clock mr-1"></i>@log.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
+                                    @if (!string.IsNullOrEmpty(log.IpAddress))
+                                    {
+                                        <span><i class="fa-solid fa-globe mr-1"></i>@log.IpAddress</span>
+                                    }
+                                </div>
+                            </div>
+
+                            <!-- Entity Link -->
+                            @if (log.EntityId.HasValue)
+                            {
+                                <a href="@GetEntityUrl(log.EntityType, log.EntityId.Value)" 
+                                   class="px-3 py-1.5 text-xs bg-bg-secondary hover:bg-bg-tertiary rounded-lg transition-colors text-text-secondary">
+                                    <i class="fa-solid fa-external-link mr-1"></i>Görüntüle
+                                </a>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Pagination -->
+            @if (totalPages > 1)
+            {
+                <div class="px-4 py-3 border-t border-border flex items-center justify-between">
+                    <span class="text-sm text-text-muted">Sayfa @(page) / @totalPages</span>
+                    <div class="flex gap-2">
+                        @if (page > 1)
+                        {
+                            <a href="@GetPageUrl(page - 1)" class="px-3 py-1.5 rounded-lg bg-bg-secondary hover:bg-bg-tertiary transition-colors text-sm">
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </a>
+                        }
+                        @if (page < totalPages)
+                        {
+                            <a href="@GetPageUrl(page + 1)" class="px-3 py-1.5 rounded-lg bg-bg-secondary hover:bg-bg-tertiary transition-colors text-sm">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </a>
+                        }
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="p-12 text-center">
+                <i class="fa-solid fa-history text-4xl text-text-muted mb-3"></i>
+                <p class="text-lg text-text-muted">Henüz işlem kaydı yok.</p>
+            </div>
+        }
+    </div>
+</div>
+
+@functions {
+    string GetActionBgClass(Kutuphane.Models.ActivityType action) => action switch
+    {
+        Kutuphane.Models.ActivityType.Create => "bg-green-500",
+        Kutuphane.Models.ActivityType.Update => "bg-blue-500",
+        Kutuphane.Models.ActivityType.Delete => "bg-red-500",
+        Kutuphane.Models.ActivityType.View => "bg-gray-500",
+        _ => "bg-gray-500"
+    };
+
+    string GetActionIcon(Kutuphane.Models.ActivityType action) => action switch
+    {
+        Kutuphane.Models.ActivityType.Create => "fa-solid fa-plus",
+        Kutuphane.Models.ActivityType.Update => "fa-solid fa-pen",
+        Kutuphane.Models.ActivityType.Delete => "fa-solid fa-trash",
+        Kutuphane.Models.ActivityType.View => "fa-solid fa-eye",
+        _ => "fa-solid fa-circle"
+    };
+
+    string GetEntityUrl(string entityType, int entityId) => entityType switch
+    {
+        "Book" => $"/Book/Details/{entityId}",
+        "BookEdition" => $"/Book/EditionDetails/{entityId}",
+        "User" => $"/User/Details/{entityId}",
+        "Member" => $"/Member/Details/{entityId}",
+        "Author" => $"/Author/Details/{entityId}",
+        "Publisher" => $"/Publisher/Details/{entityId}",
+        "Category" => $"/Category/Details/{entityId}",
+        "Library" => $"/Library/Details/{entityId}",
+        "Loan" => $"/Loan/Details/{entityId}",
+        _ => "#"
+    };
+
+    string GetPageUrl(int p)
+    {
+        var query = new List<string> { $"page={p}" };
+        if (!string.IsNullOrEmpty(ViewBag.EntityType?.ToString()))
+            query.Add($"entityType={ViewBag.EntityType}");
+        if (!string.IsNullOrEmpty(ViewBag.Search?.ToString()))
+            query.Add($"search={ViewBag.Search}");
+        if (!string.IsNullOrEmpty(ViewBag.FromDate?.ToString()))
+            query.Add($"fromDate={ViewBag.FromDate}");
+        if (!string.IsNullOrEmpty(ViewBag.ToDate?.ToString()))
+            query.Add($"toDate={ViewBag.ToDate}");
+        return $"?{string.Join("&", query)}";
+    }
+}

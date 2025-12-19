@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Kutuphane.Data;
 using Kutuphane.Models;
 using Kutuphane.Models.ViewModels;
+using Kutuphane.Services;
 using System.Security.Claims;
 
 namespace Kutuphane.Controllers; 
@@ -17,11 +18,13 @@ public class BookController : Controller
 {
     private readonly ApplicationDbContext _context;
     private readonly ILogger<BookController> _logger;
+    private readonly IActivityLogService _activityLog;
 
-    public BookController(ApplicationDbContext context, ILogger<BookController> logger)
+    public BookController(ApplicationDbContext context, ILogger<BookController> logger, IActivityLogService activityLog)
     {
         _context = context;
         _logger = logger;
+        _activityLog = activityLog;
     }
 
     /// <summary>
@@ -313,6 +316,8 @@ public class BookController : Controller
 
         await _context.SaveChangesAsync();
 
+        await _activityLog.LogAsync("Book", book.Id, book.Title, ActivityType.Create, "Yeni kitap eklendi");
+
         TempData["SuccessMessage"] = $"'{book.Title}' kitabı eklendi.";
         return RedirectToAction(nameof(Details), new { id = book.Id });
     }
@@ -544,6 +549,8 @@ public class BookController : Controller
 
         await _context.SaveChangesAsync();
 
+        await _activityLog.LogAsync("Book", book.Id, book.Title, ActivityType.Update, "Kitap güncellendi");
+
         TempData["SuccessMessage"] = $"'{book.Title}' kitabı güncellendi.";
         return RedirectToAction(nameof(Details), new { id = book.Id });
     }
@@ -570,10 +577,14 @@ public class BookController : Controller
             return RedirectToAction(nameof(Details), new { id });
         }
 
+        var bookTitle = book.Title;
+        var bookId = book.Id;
         _context.Books.Remove(book);
         await _context.SaveChangesAsync();
 
-        TempData["SuccessMessage"] = $"'{book.Title}' kitabı silindi.";
+        await _activityLog.LogAsync("Book", bookId, bookTitle, ActivityType.Delete, "Kitap silindi");
+
+        TempData["SuccessMessage"] = $"'{bookTitle}' kitabı silindi.";
         return RedirectToAction(nameof(Index));
     }
 

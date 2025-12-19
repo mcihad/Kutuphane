@@ -51,6 +51,10 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<Kutuphane.Services.IActivityLogService, Kutuphane.Services.ActivityLogService>();
+builder.Services.AddScoped<Kutuphane.Services.ILoanService, Kutuphane.Services.LoanService>();
+builder.Services.AddScoped<Kutuphane.Services.IBookService, Kutuphane.Services.BookService>();
 
 var app = builder.Build();
 

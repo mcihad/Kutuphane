@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Kutuphane.Data;
 using Kutuphane.Models;
 using Kutuphane.Models.ViewModels;
+using Kutuphane.Services;
 using System.Security.Claims;
 
 namespace Kutuphane.Controllers;
@@ -13,10 +14,12 @@ namespace Kutuphane.Controllers;
 public class MemberController : Controller
 {
     private readonly ApplicationDbContext _context;
+    private readonly IActivityLogService _activityLog;
 
-    public MemberController(ApplicationDbContext context)
+    public MemberController(ApplicationDbContext context, IActivityLogService activityLog)
     {
         _context = context;
+        _activityLog = activityLog;
     }
 
     /// <summary>
@@ -127,6 +130,8 @@ public class MemberController : Controller
         _context.Members.Add(model);
         await _context.SaveChangesAsync();
 
+        await _activityLog.LogAsync("Member", model.Id, model.FullName, ActivityType.Create, "Yeni üye eklendi");
+
         TempData["SuccessMessage"] = $"'{model.FullName}' üyesi eklendi.";
         return RedirectToAction(nameof(Index));
     }
@@ -191,6 +196,8 @@ public class MemberController : Controller
 
         await _context.SaveChangesAsync();
 
+        await _activityLog.LogAsync("Member", member.Id, member.FullName, ActivityType.Update, "Üye güncellendi");
+
         TempData["SuccessMessage"] = $"'{member.FullName}' üye bilgileri güncellendi.";
         return RedirectToAction(nameof(Index));
     }
@@ -224,8 +231,13 @@ public class MemberController : Controller
         // TODO: Ödünç kitap kontrolü yapılacak
         // if (member.Loans.Any(l => !l.ReturnDate.HasValue)) ...
 
+        var memberName = member.FullName;
+        var memberId = member.Id;
         _context.Members.Remove(member);
         await _context.SaveChangesAsync();
+
+        await _activityLog.LogAsync("Member", memberId, memberName, ActivityType.Delete, "Üye silindi");
+
         TempData["SuccessMessage"] = "Üye silindi.";
         return RedirectToAction(nameof(Index));
     }
